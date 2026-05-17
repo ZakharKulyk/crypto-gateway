@@ -1,0 +1,45 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypto_app
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+      - redis
+    working_dir: /var/www/html
+
+  mysql:
+    image: mysql:8.0 # Образ MySQL версії 8.0
+    container_name: crypto_mysql # Ім'я контейнера з базою даних
+    restart: always # Автоматичний перезапуск контейнера при помилках або перезавантаженні Docker
+    environment:
+      MYSQL_ROOT_PASSWORD: root # Пароль адміністратора бази даних
+      MYSQL_DATABASE: crypto_db # Назва бази даних, яка створюється при запуску контейнера
+      MYSQL_USER: crypto_user  # Користувач для підключення з PHP
+      MYSQL_PASSWORD: crypto_password # Пароль цього користувача
+    ports:
+      - "3307:3306" # Відкриваємо порт MySQL для доступу ззовні (необов'язково, якщо ви використовуєте лише всередину Docker)
+    volumes:
+      - mysql_crypto_data:/var/lib/mysql # Зберігаємо дані MySQL на хості, щоб вони не втрачалися при перезапуску контейнера
+  redis:
+    image: redis:7-alpine
+    container_name: crypto_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_crypto_data:/data
+
+volumes:
+  mysql_crypto_data:
+  redis_crypto_data: # Ім'я тому для зберігання даних Redis
+
+
+
+
+
