@@ -34,4 +34,3 @@ enum MerchantStatus: string
         return $this === self::PENDING_VERIFICATION;
     }
 }
-

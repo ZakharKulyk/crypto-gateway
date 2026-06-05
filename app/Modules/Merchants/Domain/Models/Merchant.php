@@ -19,7 +19,11 @@ use Laravel\Sanctum\HasApiTokens;
 class Merchant extends Model
 {
     /** @use HasFactory<MerchantFactory> */
-    use HasFactory, HasUuids, Notifiable, HasApiTokens, SoftDeletes;
+    use HasFactory;
+    use HasUuids;
+    use Notifiable;
+    use HasApiTokens;
+    use SoftDeletes;
 
     protected $keyType = 'string';
 
@@ -42,14 +46,15 @@ class Merchant extends Model
         'webhook_secret',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => MerchantStatus::class,
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+    protected $casts = [
+        'status' => MerchantStatus::class,
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+    ];
+
+    protected $attributes = [
+        'status' => MerchantStatus::PENDING_VERIFICATION->value,
+    ];
 
     public function invoices(): HasMany
     {

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Modules\Wallets\Domain\Models;
@@ -14,7 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Wallet extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory;
+    use HasUuids;
     protected $keyType = 'string';
     public $incrementing = false;
     protected $fillable = [

@@ -1,0 +1,10 @@
+includes:
+    # nunomaduro/larastan is installed under vendor/nunomaduro/larastan
+    - vendor/nunomaduro/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    tmpDir: storage/phpstan
+
