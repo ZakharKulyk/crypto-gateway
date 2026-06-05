@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Users\Domain\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -24,8 +23,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'client_id',
-        'role'
     ];
 
     /**
@@ -51,8 +48,9 @@ class User extends Authenticatable
         ];
     }
 
-    public function merchant(): BelongsTo
+    public static function newFactory()
     {
-        return $this->belongsTo(Merchant::class);
+        return UserFactory::new();
     }
+
 }
