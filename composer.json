@@ -36,7 +36,8 @@
             "App\\Modules\\Merchants\\": "app/Modules/Merchants/",
             "App\\Modules\\Payments\\": "app/Modules/Payments/",
             "App\\Modules\\Users\\": "app/Modules/Users/",
-            "App\\Modules\\Wallets\\": "app/Modules/Wallets/"
+            "App\\Modules\\Wallets\\": "app/Modules/Wallets/",
+            "App\\Modules\\Rates\\": "app/Modules/Rates/"
         }
     },
     "autoload-dev": {
