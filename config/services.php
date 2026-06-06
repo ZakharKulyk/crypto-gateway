@@ -36,7 +36,7 @@ return [
     ],
 
     'go_rates' => [
-        'url' => env('GO_RATES_URL', 'http://localhost:8080'),
+        'base_url' => env('GO_RATES_URL', 'http://localhost:8080'),
         'timeout' => env('GO_RATES_TIMEOUT', 3),
     ],
 
