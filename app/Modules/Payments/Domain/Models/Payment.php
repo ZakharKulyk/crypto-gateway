@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
+    use HasUuids;
 
     protected $keyType = 'string';
     public $incrementing = false;
@@ -70,4 +71,3 @@ class Payment extends Model
     }
 
 }
-

@@ -87,4 +87,3 @@ enum InvoiceStatus: string
         return $this === self::EXPIRED;
     }
 }
-

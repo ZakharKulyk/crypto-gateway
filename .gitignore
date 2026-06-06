@@ -18,6 +18,11 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/phpstan
+/storage/framework/cache
+/storage/framework/sessions
+/storage/framework/views
+/storage/logs
 /vendor
 Homestead.json
 Homestead.yaml
