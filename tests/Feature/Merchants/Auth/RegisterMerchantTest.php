@@ -15,7 +15,7 @@ class RegisterMerchantTest extends TestCase
 
     public function test_register_creates_merchant_with_correct_response(): void
     {
-        $response = $this->postJson('/api/v1/merchant/register', [
+        $response = $this->postJson('/api/v1/merchants/register', [
             'name' => 'Test Merchant',
             'email' => 'merchant@example.test',
             'password' => 'secret123',
@@ -43,7 +43,7 @@ class RegisterMerchantTest extends TestCase
 
     public function test_register_fails_with_invalid_email(): void
     {
-        $response = $this->postJson('/api/v1/merchant/register', [
+        $response = $this->postJson('/api/v1/merchants/register', [
             'name' => 'Test Merchant',
             'email' => 'not-an-email',
             'password' => 'secret123',
@@ -58,7 +58,7 @@ class RegisterMerchantTest extends TestCase
     {
         Merchant::factory()->create(['email' => 'exists@example.test']);
 
-        $response = $this->postJson('/api/v1/merchant/register', [
+        $response = $this->postJson('/api/v1/merchants/register', [
             'name' => 'Test Merchant',
             'email' => 'exists@example.test',
             'password' => 'secret123',
@@ -71,7 +71,7 @@ class RegisterMerchantTest extends TestCase
 
     public function test_register_fails_with_mismatched_passwords(): void
     {
-        $response = $this->postJson('/api/v1/merchant/register', [
+        $response = $this->postJson('/api/v1/merchants/register', [
             'name' => 'Test Merchant',
             'email' => 'merchant@example.test',
             'password' => 'secret123',
@@ -84,7 +84,7 @@ class RegisterMerchantTest extends TestCase
 
     public function test_register_response_does_not_contain_sensitive_data(): void
     {
-        $response = $this->postJson('/api/v1/merchant/register', [
+        $response = $this->postJson('/api/v1/merchants/register', [
             'name' => 'Test Merchant',
             'email' => 'merchant@example.test',
             'password' => 'secret123',

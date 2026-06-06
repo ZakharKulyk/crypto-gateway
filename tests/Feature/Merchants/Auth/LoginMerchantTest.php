@@ -23,7 +23,7 @@ class LoginMerchantTest extends TestCase
             'status' => MerchantStatus::ACTIVE,
         ]);
 
-        $response = $this->postJson('/api/v1/merchant/login', [
+        $response = $this->postJson('/api/v1/merchants/login', [
             'email' => 'active@example.test',
             'password' => 'password123',
         ]);
@@ -51,7 +51,7 @@ class LoginMerchantTest extends TestCase
             'status' => MerchantStatus::ACTIVE,
         ]);
 
-        $response = $this->postJson('/api/v1/merchant/login', [
+        $response = $this->postJson('/api/v1/merchants/login', [
             'email' => 'active@example.test',
             'password' => 'wrong_password',
         ]);
@@ -68,7 +68,7 @@ class LoginMerchantTest extends TestCase
             'status' => MerchantStatus::PENDING_VERIFICATION,
         ]);
 
-        $response = $this->postJson('/api/v1/merchant/login', [
+        $response = $this->postJson('/api/v1/merchants/login', [
             'email' => 'pending@example.test',
             'password' => 'password123',
         ]);
@@ -85,7 +85,7 @@ class LoginMerchantTest extends TestCase
             'status' => MerchantStatus::SUSPENDED,
         ]);
 
-        $response = $this->postJson('/api/v1/merchant/login', [
+        $response = $this->postJson('/api/v1/merchants/login', [
             'email' => 'suspended@example.test',
             'password' => 'password123',
         ]);
@@ -96,7 +96,7 @@ class LoginMerchantTest extends TestCase
 
     public function test_login_fails_with_nonexistent_email(): void
     {
-        $response = $this->postJson('/api/v1/merchant/login', [
+        $response = $this->postJson('/api/v1/merchants/login', [
             'email' => 'nonexistent@example.test',
             'password' => 'password123',
         ]);
@@ -113,7 +113,7 @@ class LoginMerchantTest extends TestCase
             'status' => MerchantStatus::ACTIVE,
         ]);
 
-        $response = $this->postJson('/api/v1/merchant/login', [
+        $response = $this->postJson('/api/v1/merchants/login', [
             'email' => 'active@example.test',
             'password' => 'password123',
         ]);

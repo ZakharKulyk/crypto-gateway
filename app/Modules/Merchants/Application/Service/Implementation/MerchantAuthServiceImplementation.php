@@ -11,6 +11,7 @@ use App\Modules\Merchants\Application\Dto\RegisterMerchantResponse;
 use App\Modules\Merchants\Application\Service\MerchantAuthService;
 use App\Modules\Merchants\Domain\Models\Merchant;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class MerchantAuthServiceImplementation implements MerchantAuthService
@@ -22,11 +23,13 @@ class MerchantAuthServiceImplementation implements MerchantAuthService
         // so creating with the validated data will automatically hash the password.
         $data = $request->validated();
 
+        $data['webhook_secret'] = 'whsec_' . Str::random(32);
+
         /** @var Merchant $merchant */
         $merchant = Merchant::create($data);
 
         // Ensure attributes populated from DB defaults and casts are applied
-
+        $merchant->refresh();
 
         // Return DTO instead of raw model
         return RegisterMerchantResponse::fromMerchant($merchant);
@@ -38,11 +41,11 @@ class MerchantAuthServiceImplementation implements MerchantAuthService
 
         $merchant = Merchant::where('email', $data['email'])->first();
 
-        if (! $merchant || ! Hash::check($data['password'], $merchant->password)) {
+        if (!$merchant || !Hash::check($data['password'], $merchant->password)) {
             throw ValidationException::withMessages(['email' => ['The provided credentials are incorrect.']]);
         }
 
-        if (! $merchant->isActive()) {
+        if (!$merchant->isActive()) {
             throw ValidationException::withMessages(['status' => ['Merchant is not active.']]);
         }
 
