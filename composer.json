@@ -11,7 +11,8 @@
         "php": "^8.2",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^2.10.1"
+        "laravel/tinker": "^2.10.1",
+        "ext-bcmath": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -36,7 +37,8 @@
             "App\\Modules\\Merchants\\": "app/Modules/Merchants/",
             "App\\Modules\\Payments\\": "app/Modules/Payments/",
             "App\\Modules\\Users\\": "app/Modules/Users/",
-            "App\\Modules\\Wallets\\": "app/Modules/Wallets/"
+            "App\\Modules\\Wallets\\": "app/Modules/Wallets/",
+            "App\\Modules\\Rates\\": "app/Modules/Rates/"
         }
     },
     "autoload-dev": {
