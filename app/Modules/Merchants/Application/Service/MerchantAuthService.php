@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Merchants\Application\Service;
 
-use App\Modules\Auth\Http\Requests\LoginMerchantRequest;
-use App\Modules\Auth\Http\Requests\RegisterMerchantRequest;
 use App\Modules\Merchants\Application\Dto\LoginMerchantResponse;
 use App\Modules\Merchants\Application\Dto\RegisterMerchantResponse;
+use App\Modules\Merchants\Http\Requests\Auth\LoginMerchantRequest;
+use App\Modules\Merchants\Http\Requests\Auth\RegisterMerchantRequest;
 
 interface MerchantAuthService
 {

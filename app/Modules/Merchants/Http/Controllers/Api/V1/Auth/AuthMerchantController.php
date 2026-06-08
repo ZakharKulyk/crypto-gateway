@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Merchants\Http\Api\V1\Auth;
+namespace App\Modules\Merchants\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Auth\Http\Requests\LoginMerchantRequest;
-use App\Modules\Auth\Http\Requests\RegisterMerchantRequest;
 use App\Modules\Merchants\Application\Service\MerchantAuthService;
+use App\Modules\Merchants\Http\Requests\Auth\LoginMerchantRequest;
+use App\Modules\Merchants\Http\Requests\Auth\RegisterMerchantRequest;
+use Illuminate\Http\JsonResponse;
 
 class AuthMerchantController extends Controller
 {
-    private MerchantAuthService $authService;
 
-    public function __construct(MerchantAuthService $authService)
+
+    public function __construct(private MerchantAuthService $authService)
     {
-        $this->authService = $authService;
     }
 
-    public function register(RegisterMerchantRequest $request)
+    public function register(RegisterMerchantRequest $request): JsonResponse
     {
         $response = $this->authService->register($request);
 
         return response()->json($response->toArray(), 201);
     }
 
-    public function login(LoginMerchantRequest $request)
+    public function login(LoginMerchantRequest $request): JsonResponse
     {
         $response = $this->authService->login($request);
 
