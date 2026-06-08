@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Modules\Merchants\Http\Api\V1\AuthMerchantController;
+use App\Modules\Merchants\Http\Api\V1\Auth\AuthMerchantController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
