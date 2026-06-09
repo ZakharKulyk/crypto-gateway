@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Invoices\Events;
+namespace Tests\Feature\Invoices\Events;
+
 
 use App\Modules\Invoices\Application\Service\InvoiceService;
 use App\Modules\Invoices\Domain\Events\InvoiceCreated;
