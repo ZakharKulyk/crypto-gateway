@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Invoices\Application\Service\InvoiceService;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Http\Requests\CreateInvoiceRequest;
+use App\Modules\Invoices\Http\Resources\InvoiceResource;
 use Illuminate\Support\Facades\Gate;
 
 
@@ -20,10 +21,15 @@ class InvoicesController extends Controller
 
     public function create(CreateInvoiceRequest $request)
     {
-        Gate::forUser($request->user())->authorize('create', Invoice::class);
+        $merchant = $request->user('merchant_api');
 
-        $this->invoiceService->createInvoice($request);
+        Gate::forUser($merchant)->authorize('create', Invoice::class);
 
+        $invoice = $this->invoiceService->createInvoice($request->validated(), (string) $merchant->id);
+
+        return (new InvoiceResource($invoice))->additional([
+            'payment_uri' => $invoice->payment_uri,
+        ])->response()->setStatusCode(201);
     }
 
 }
