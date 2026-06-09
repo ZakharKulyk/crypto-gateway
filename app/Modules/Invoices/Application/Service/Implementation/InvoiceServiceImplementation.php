@@ -18,8 +18,7 @@ class InvoiceServiceImplementation implements InvoiceService
     public function __construct(
         private RatesProvider              $ratesProvider,
         private PaymentUriGeneratorService $paymentUriGeneratorService
-    )
-    {
+    ) {
     }
 
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoices\Domain\Events;
 
-
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 readonly class InvoiceCreated
 {
-    use Dispatchable, SerializesModels;
+    use Dispatchable;
+    use SerializesModels;
 
     public function __construct(
         public string $invoiceId,
@@ -18,7 +18,6 @@ readonly class InvoiceCreated
         public float  $amountUsd,
         public string $amountCrypto,
         public string $currency
-    )
-    {
+    ) {
     }
 }

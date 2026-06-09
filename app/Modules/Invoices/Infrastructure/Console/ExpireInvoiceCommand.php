@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Log;
 
 class ExpireInvoiceCommand extends Command
 {
-
     protected $signature = 'invoices:expire';
     protected $description = 'Expire invoices that have exceeded 30 min TLL';
 

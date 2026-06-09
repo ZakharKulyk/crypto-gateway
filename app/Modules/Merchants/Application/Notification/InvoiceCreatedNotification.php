@@ -12,7 +12,6 @@ use Illuminate\Notifications\Notification;
 
 class InvoiceCreatedNotification extends Notification implements ShouldQueue
 {
-
     use Queueable;
 
     /**
