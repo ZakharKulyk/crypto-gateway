@@ -25,16 +25,6 @@ enum InvoiceStatus: string
         };
     }
 
-    /**
-     * State Machine: определяет допустимые переходы
-     *
-     * pending → confirming, expired, failed
-     * confirming → confirmed, failed
-     * confirmed → settled, failed
-     * settled → (terminal state)
-     * expired → (terminal state)
-     * failed → (terminal state)
-     */
     public function allowedTransitions(): array
     {
         return match ($this) {

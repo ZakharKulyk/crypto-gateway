@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'Users',
         ],
+
+        'merchant_api' => [
+            'driver' => 'sanctum',
+            'provider' => 'Merchants',
+        ],
     ],
 
     /*
@@ -71,6 +76,11 @@ return [
         //     'driver' => 'database',
         //     'table' => 'Users',
         // ],
+
+        'Merchants' => [
+            'driver' => 'eloquent',
+            'model' => \App\Modules\Merchants\Domain\Models\Merchant::class,
+        ],
     ],
 
     /*

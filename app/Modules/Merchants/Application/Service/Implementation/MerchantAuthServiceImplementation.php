@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Merchants\Application\Service\Implementation;
 
-use App\Modules\Auth\Http\Requests\LoginMerchantRequest;
-use App\Modules\Auth\Http\Requests\RegisterMerchantRequest;
 use App\Modules\Merchants\Application\Dto\LoginMerchantResponse;
 use App\Modules\Merchants\Application\Dto\RegisterMerchantResponse;
 use App\Modules\Merchants\Application\Service\MerchantAuthService;
 use App\Modules\Merchants\Domain\Models\Merchant;
+use App\Modules\Merchants\Http\Requests\Auth\LoginMerchantRequest;
+use App\Modules\Merchants\Http\Requests\Auth\RegisterMerchantRequest;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;

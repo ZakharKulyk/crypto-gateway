@@ -17,7 +17,6 @@ use Throwable;
 
 class GoRatesClient implements RatesProvider
 {
-
     private const CACHE_KEY = 'go_rates:latest'; // cache key
     private const CACHE_TTL = 90; // seconds
     private const TIMEOUT = 3; // seconds

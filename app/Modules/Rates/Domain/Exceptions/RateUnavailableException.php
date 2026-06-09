@@ -14,6 +14,4 @@ use RuntimeException;
  */
 class RateUnavailableException extends RuntimeException
 {
-
-
 }

@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-
 namespace App\Modules\Rates\Domain\Dto;
 
 use App\Modules\Rates\Domain\Exceptions\RateUnavailableException;
 use App\Modules\Rates\Domain\ValueObjects\CurrencyRate;
-
 
 /**
  * DTO - response  of Go service with all rates.
@@ -26,8 +24,7 @@ final readonly class RatesResponse
         public string $fetchedAt,
         public bool   $isStale,
         public string $source,
-    )
-    {
+    ) {
     }
 
     /**
