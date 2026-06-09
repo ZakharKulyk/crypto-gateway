@@ -12,8 +12,6 @@ use Illuminate\Http\JsonResponse;
 
 class AuthMerchantController extends Controller
 {
-
-
     public function __construct(private MerchantAuthService $authService)
     {
     }

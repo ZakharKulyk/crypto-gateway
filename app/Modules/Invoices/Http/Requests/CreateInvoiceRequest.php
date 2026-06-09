@@ -9,7 +9,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class CreateInvoiceRequest extends FormRequest
 {
-
     /**
      * Determine if the user is authorized to make this request.
      */

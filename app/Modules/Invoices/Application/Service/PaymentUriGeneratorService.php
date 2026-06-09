@@ -6,7 +6,6 @@ namespace App\Modules\Invoices\Application\Service;
 
 interface PaymentUriGeneratorService
 {
-
-    public function generate(string $currency, string $address, float $amount): string;
+    public function generate(string $currency, string $address, string|float $amount): string;
 
 }

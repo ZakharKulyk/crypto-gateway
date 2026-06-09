@@ -11,10 +11,8 @@ use App\Modules\Invoices\Http\Requests\CreateInvoiceRequest;
 use App\Modules\Invoices\Http\Resources\InvoiceResource;
 use Illuminate\Support\Facades\Gate;
 
-
 class InvoicesController extends Controller
 {
-
     public function __construct(private InvoiceService $invoiceService)
     {
     }

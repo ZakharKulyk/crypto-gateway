@@ -8,13 +8,12 @@ use App\Modules\Invoices\Domain\Models\Invoice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-
 /**
- * @Mixin Invoice
+ * @property Invoice $resource
+ * @mixin Invoice
  */
 class InvoiceResource extends JsonResource
 {
-
     /**
      * Transform the resource into an array.
      *

@@ -13,8 +13,7 @@ final readonly class CurrencyRate
         public float  $usdRate,
         public string $source, // binance, coingecko, etc.
         public string $updatedAt, // ISO 8601 format
-    )
-    {
+    ) {
     }
 
 

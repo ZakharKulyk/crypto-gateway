@@ -9,7 +9,6 @@ use App\Modules\Invoices\Http\Requests\CreateInvoiceRequest;
 
 interface InvoiceService
 {
-
     public function createInvoice(array $data, string $merchantId): Invoice;
 
 }

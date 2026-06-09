@@ -17,6 +17,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $id
+ * @property string $merchant_id
+ * @property float $amount_usd
+ * @property string $amount_crypto
+ * @property string $currency
+ * @property float $rate_at_creation
+ * @property string $rate_source
+ * @property string $wallet_address
+ * @property string|null $wallet_id
+ * @property InvoiceStatus $status
+ * @property string|null $payment_uri
+ */
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
