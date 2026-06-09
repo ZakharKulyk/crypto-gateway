@@ -7,6 +7,7 @@ namespace App\Modules\Invoices\Application\Service\Implementation;
 use App\Modules\Invoices\Application\Service\InvoiceService;
 use App\Modules\Invoices\Application\Service\PaymentUriGeneratorService;
 use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
+use App\Modules\Invoices\Domain\Events\InvoiceCreated;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Rates\Providers\RatesProvider;
 use App\Modules\Wallets\Domain\Models\Wallet;
@@ -24,7 +25,7 @@ class InvoiceServiceImplementation implements InvoiceService
 
     public function createInvoice(array $data, string $merchantId): Invoice
     {
-        return DB::transaction(function () use ($data, $merchantId) {
+        $invoice = DB::transaction(function () use ($data, $merchantId) {
 
             $currencyRate = $this->ratesProvider->getRate($data['currency']);
             $cryptoAmount = $currencyRate->convertFromUsd($data['amount_usd']);
@@ -56,5 +57,24 @@ class InvoiceServiceImplementation implements InvoiceService
 
             return $invoice;
         });
+
+        event(new InvoiceCreated(
+            invoiceId: (string)$invoice->id,
+            merchantId: $invoice->merchant_id,
+            amountUsd: (float)$invoice->amount_usd,
+            amountCrypto: (string)$invoice->amount_crypto,
+            currency: $invoice->currency,
+        ));
+
+        return $invoice;
+    }
+
+    public function expireExpiredInvoices(): int
+    {
+        return Invoice::pending()
+            ->where('expires_at', '<=', now())
+            ->update([
+                'status' => InvoiceStatus::EXPIRED
+            ]);
     }
 }

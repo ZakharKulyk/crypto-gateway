@@ -155,6 +155,7 @@ class Invoice extends Model
         return $query->where('expires_at', '>', now());
     }
 
+
     public function scopePending(Builder $query): Builder
     {
         return $query->withStatus(InvoiceStatus::PENDING);

@@ -11,4 +11,6 @@ interface InvoiceService
 {
     public function createInvoice(array $data, string $merchantId): Invoice;
 
+    public function expireExpiredInvoices(): int;
+
 }
