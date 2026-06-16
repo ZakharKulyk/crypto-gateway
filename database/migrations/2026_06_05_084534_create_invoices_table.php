@@ -34,12 +34,12 @@ return new class extends Migration {
                 ->nullOnDelete();
 
             // Статус жизненного цикла
-            // pending   → ожидает оплаты
-            // confirming → транзакция найдена, ждём подтверждений
-            // confirmed  → нужное кол-во подтверждений получено
-            // settled    → финальный статус, средства зачислены
-            // expired    → TTL 30 мин истёк без оплаты
-            // failed     → ошибка или неверная сумма
+            // pending   → waiting for payment
+            // confirming → transaction is found but not enough confirmations yet
+            // confirmed  → enough confirmations, waiting for settlement
+            // settled    → final status, invoice is paid
+            // expired    → expired, 30 minutes without payment
+            // failed     → error, or incorrect amount
             $table->enum('status', [
                 'pending',
                 'confirming',
@@ -50,12 +50,12 @@ return new class extends Migration {
             ])->default('pending');
 
             // Метаданные от мерчанта
-            $table->string('order_id')->nullable();    // ID заказа в системе мерчанта
+            $table->string('order_id')->nullable();    // id of order in merchants system
             $table->text('description')->nullable();
-            $table->string('redirect_url')->nullable(); // Куда редиректить после оплаты
-            $table->json('metadata')->nullable();       // Произвольные данные
+            $table->string('redirect_url')->nullable(); // where to redirect after payment
+            $table->json('metadata')->nullable();       // some data
 
-            $table->timestamp('expires_at');            // created_at + 30 минут
+            $table->timestamp('expires_at');            // created_at + 30 min
             $table->timestamps();
             $table->softDeletes();
 

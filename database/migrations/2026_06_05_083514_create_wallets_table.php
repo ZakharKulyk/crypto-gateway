@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        // Кошельки - в учебной версии фиксированные адреса из .env
-        // В проде: динамическая генерация HD Wallet (BIP-32/44)
+
         Schema::create('wallets', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
@@ -21,8 +20,8 @@ return new class extends Migration {
             $table->string('address');
             $table->string('network')->default('mainnet'); // mainnet / testnet
 
-            // NULL = системный кошелёк (из .env), UUID = кошелёк мерчанта
-            // Для учебного проекта: один системный кошелёк на валюту
+            // null because of system wallets, which are not tied to any merchant
+            // for project 1 system wallet for each currency
             $table->uuid('merchant_id')->nullable();
             $table->foreign('merchant_id')
                 ->references('id')

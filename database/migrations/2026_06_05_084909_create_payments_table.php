@@ -18,23 +18,23 @@ return new class extends Migration {
                 ->on('invoices')
                 ->cascadeOnDelete();
 
-            // Данные из блокчейна
+            // data from blockchain
             $table->string('tx_hash')->unique();
             $table->string('from_address')->nullable();
             $table->string('to_address');
             $table->decimal('amount_received', 18, 8);
             $table->enum('network', ['bitcoin', 'ethereum', 'tron']); // TRC-20 USDT в Tron
 
-            // Подтверждения
-            // BTC: 1 для малых сумм, 3+ для крупных
-            // ETH: 12 стандарт
+            // confirmations
+            // BTC: 1 for small sums, 3+ for big
+            // ETH: 12
             // USDT (TRC-20): 19
             $table->unsignedInteger('confirmations')->default(0);
             $table->unsignedInteger('confirmations_required');
             $table->unsignedBigInteger('block_number')->nullable();
 
-            $table->timestamp('detected_at')->nullable();    // Когда транзакция найдена
-            $table->timestamp('confirmed_at')->nullable();   // Когда достигнут нужный порог
+            $table->timestamp('detected_at')->nullable();    // when transaction foind
+            $table->timestamp('confirmed_at')->nullable();   // when was fully confirmed
 
             $table->timestamps();
 

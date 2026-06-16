@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        // Снапшоты курсов из Go-сервиса
-        // Нужны для: аудита, бэкапа если Redis упал, аналитики
+        // needed for audit and overall statistics
         Schema::create('exchange_rate_snapshots', function (Blueprint $table) {
             $table->id();
             $table->enum('currency', ['BTC', 'ETH', 'USDT']);
