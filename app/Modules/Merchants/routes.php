@@ -8,4 +8,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::post('merchants/register', [AuthMerchantController::class, 'register']);
     Route::post('merchants/login', [AuthMerchantController::class, 'login']);
+
+    Route::middleware(['auth:merchant_api', 'merchant.active'])->group(function () {
+        Route::post('/merchants/rotate', [AuthMerchantController::class, 'rotate']);
+    });
 });

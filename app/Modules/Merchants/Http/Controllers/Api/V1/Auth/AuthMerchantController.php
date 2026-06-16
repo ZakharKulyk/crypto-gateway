@@ -9,6 +9,7 @@ use App\Modules\Merchants\Application\Service\MerchantAuthService;
 use App\Modules\Merchants\Http\Requests\Auth\LoginMerchantRequest;
 use App\Modules\Merchants\Http\Requests\Auth\RegisterMerchantRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AuthMerchantController extends Controller
 {
@@ -26,6 +27,15 @@ class AuthMerchantController extends Controller
     public function login(LoginMerchantRequest $request): JsonResponse
     {
         $response = $this->authService->login($request);
+
+        return response()->json($response->toArray());
+    }
+
+    public function rotate(Request $request): JsonResponse
+    {
+        $merchant = $request->user('merchant_api');
+
+        $response = $this->authService->rotate($merchant);
 
         return response()->json($response->toArray());
     }

@@ -12,7 +12,7 @@ class EnsureMerchantActive
 {
     public function handle(Request $request, Closure $next)
     {
-        $merchant = $request->user();
+        $merchant = $request->user('merchant_api');
 
         if (!$merchant instanceof Merchant || !$merchant->isActive()) {
             return response()->json(['message' => 'Your account is inactive. Please contact support.'], 403);

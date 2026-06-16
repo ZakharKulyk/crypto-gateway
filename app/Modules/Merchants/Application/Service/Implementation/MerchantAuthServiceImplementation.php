@@ -10,6 +10,7 @@ use App\Modules\Merchants\Application\Service\MerchantAuthService;
 use App\Modules\Merchants\Domain\Models\Merchant;
 use App\Modules\Merchants\Http\Requests\Auth\LoginMerchantRequest;
 use App\Modules\Merchants\Http\Requests\Auth\RegisterMerchantRequest;
+use App\Modules\Merchants\Http\Responses\Auth\RotateMerchantResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -54,5 +55,22 @@ class MerchantAuthServiceImplementation implements MerchantAuthService
 
         // Return DTO instead of raw model/array
         return LoginMerchantResponse::fromMerchantAndToken($merchant, $token);
+    }
+
+    public function rotate(Merchant $merchant): RotateMerchantResponse
+    {
+        // 1. remove previous tokens
+        $merchant->tokens()->delete();
+
+        // 2. generate new webhook secret
+        $newWebhookSecret = 'whsec_' . Str::random(32);
+        $merchant->update([
+            'webhook_secret' => $newWebhookSecret
+        ]);
+
+        // 3. create new api-token
+        $newToken = $merchant->createToken('api-token')->plainTextToken;
+
+        return RotateMerchantResponse::fromTokenAndSecret($newToken, $newWebhookSecret);
     }
 }
