@@ -51,7 +51,7 @@ class CreateInvoiceTest extends TestCase
         Sanctum::actingAs($merchant, ['*'], 'merchant_api');
 
 
-        $response = $this->json('POST', '/api/invoices', $this->validPayload);
+        $response = $this->json('POST', '/api/v1/invoices', $this->validPayload);
 
 
         $response->assertStatus(201);
@@ -102,7 +102,7 @@ class CreateInvoiceTest extends TestCase
 
         Sanctum::actingAs($merchant, ['*'], 'merchant_api');
 
-        $response = $this->json('POST', '/api/invoices', $this->validPayload);
+        $response = $this->json('POST', '/api/v1/invoices', $this->validPayload);
 
 
         $response->assertStatus(500);
@@ -120,7 +120,7 @@ class CreateInvoiceTest extends TestCase
 
         Sanctum::actingAs($merchant, ['*'], 'merchant_api');
 
-        $response = $this->json('POST', '/api/invoices', $this->validPayload);
+        $response = $this->json('POST', '/api/v1/invoices', $this->validPayload);
 
 
         $response->assertStatus(404);
@@ -142,7 +142,7 @@ class CreateInvoiceTest extends TestCase
             'currency' => 'BTC'
         ]);
 
-        $response = $this->json('POST', '/api/invoices', $payload);
+        $response = $this->json('POST', '/api/v1/invoices', $payload);
 
         $response->assertStatus(201);
 
@@ -163,10 +163,10 @@ class CreateInvoiceTest extends TestCase
         $merchant = Merchant::factory()->active()->create();
         Sanctum::actingAs($merchant, ['*'], 'merchant_api');
 
-        $response = $this->json('POST', '/api/invoices', array_merge($this->validPayload, ['amount_usd' => 0]));
+        $response = $this->json('POST', '/api/v1/invoices', array_merge($this->validPayload, ['amount_usd' => 0]));
         $response->assertStatus(422)->assertJsonValidationErrors(['amount_usd']);
 
-        $response = $this->json('POST', '/api/invoices', array_merge($this->validPayload, ['amount_usd' => -100]));
+        $response = $this->json('POST', '/api/v1/invoices', array_merge($this->validPayload, ['amount_usd' => -100]));
         $response->assertStatus(422)->assertJsonValidationErrors(['amount_usd']);
     }
 }

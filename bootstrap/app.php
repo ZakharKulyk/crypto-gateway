@@ -1,9 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Modules\Merchants\Http\Middleware\EnsureMerchantActive;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,4 +26,21 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
-    })->create();
+    })
+
+    ->booting(function () {
+        RateLimiter::for('merchant_api_limiter', function (Request $request) {
+            $merchant = $request->user('merchant_api');
+
+            // if merchant is authenticated we bound his requests limit to his unique id.
+            // if route is public we bound requests to his ip.
+            $key = $merchant ? 'merchant_' . $merchant->id : $request->ip();
+
+            return Limit::perMinute(60)->by($key)->response(function (Request $request) {
+                return response()->json([
+                    'message' => 'Too many requests. Rate limit exceeded (60 requests per minute).'
+                ], 429);
+            });
+        });
+    })
+    ->create();
