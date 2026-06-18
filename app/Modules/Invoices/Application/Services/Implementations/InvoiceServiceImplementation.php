@@ -11,7 +11,6 @@ use App\Modules\Invoices\Domain\Events\InvoiceCreated;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Rates\Providers\RatesProvider;
 use App\Modules\Wallets\Application\Services\WalletService;
-use http\Exception\InvalidArgumentException;
 use Illuminate\Support\Facades\DB;
 
 class InvoiceServiceImplementation implements InvoiceService
