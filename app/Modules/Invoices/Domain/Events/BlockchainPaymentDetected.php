@@ -9,7 +9,8 @@ use Illuminate\Queue\SerializesModels;
 
 class BlockchainPaymentDetected
 {
-    use Dispatchable, SerializesModels;
+    use Dispatchable;
+    use SerializesModels;
 
     public function __construct(
         public string $invoiceId,
@@ -19,5 +20,6 @@ class BlockchainPaymentDetected
         public float $amountReceived,
         public int $confirmations,
         public string $currency
-    ) {}
+    ) {
+    }
 }

@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoices\Application\Services\Blockchain;
 
-
 use App\Modules\Invoices\Domain\Models\Invoice;
 
 class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 {
     public function __construct(
         private EtherscanClient $etherscanClient
-    )
-    {
+    ) {
     }
 
     public function fetchIncomingPayments(Invoice $invoice): array

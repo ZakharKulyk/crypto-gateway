@@ -10,8 +10,7 @@ class BlockchainStrategyFactory
 {
     public function __construct(
         private EthereumBlockchainStrategy $ethereumStrategy,
-    )
-    {
+    ) {
     }
 
     public function make(string $currency): BlockchainStrategyInterface

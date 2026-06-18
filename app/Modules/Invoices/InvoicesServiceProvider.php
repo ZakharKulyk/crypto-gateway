@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoices;
 
+use App\Modules\Invoices\Application\Services\Blockchain\BlockChainStrategyInterface;
+use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceServiceImplementation;
 use App\Modules\Invoices\Application\Services\Implementations\PaymentUriGeneratorServiceImplementation;
 use App\Modules\Invoices\Application\Services\InvoiceService;
@@ -28,6 +30,11 @@ class InvoicesServiceProvider extends ServiceProvider
         $this->app->bind(
             PaymentUriGeneratorService::class,
             PaymentUriGeneratorServiceImplementation::class
+        );
+
+        $this->app->bind(
+            BlockChainStrategyInterface::class,
+            EthereumBlockchainStrategy::class
         );
     }
 

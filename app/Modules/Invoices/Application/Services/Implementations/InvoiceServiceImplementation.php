@@ -20,8 +20,7 @@ class InvoiceServiceImplementation implements InvoiceService
         private RatesProvider              $ratesProvider,
         private PaymentUriGeneratorService $paymentUriGeneratorService,
         private WalletService              $walletService,
-    )
-    {
+    ) {
     }
 
 

@@ -10,7 +10,6 @@ use App\Modules\Wallets\Domain\Models\Wallet;
 
 class WalletServiceImplementation implements WalletService
 {
-
     public function getAddressByCurrency(string $currency): string
     {
         return Wallet::query()

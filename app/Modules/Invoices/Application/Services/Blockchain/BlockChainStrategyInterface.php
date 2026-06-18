@@ -8,7 +8,6 @@ use App\Modules\Invoices\Domain\Models\Invoice;
 
 interface BlockChainStrategyInterface
 {
-
     /**
      * Scans the blockchain and returns an array of standardized objects
      * with information about incoming transactions that match the invoice criteria.

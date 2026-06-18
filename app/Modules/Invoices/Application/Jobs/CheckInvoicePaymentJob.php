@@ -16,7 +16,10 @@ use Illuminate\Queue\SerializesModels;
 
 class CheckInvoicePaymentJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     public function __construct(private string $invoiceId)
     {
