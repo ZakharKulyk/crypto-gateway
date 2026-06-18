@@ -24,10 +24,6 @@ class MerchantsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Event::listen(
-            InvoiceCreated::class,
-            SendInvoiceCreatedNotification::class,
-        );
 
         Route::middleware('api')
             ->prefix('api')

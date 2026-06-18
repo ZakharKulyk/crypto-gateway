@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Invoices\Domain\Events\InvoiceCreated;
+use App\Modules\Merchants\Application\Listeners\SendInvoiceCreatedNotification;
 use App\Modules\Merchants\Http\Middleware\EnsureMerchantActive;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -9,7 +11,6 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
-
 
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -27,7 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })
-
     ->booting(function () {
         RateLimiter::for('merchant_api_limiter', function (Request $request) {
             $merchant = $request->user('merchant_api');
