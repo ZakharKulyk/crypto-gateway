@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Invoices\Application\Service\Implementation;
+namespace App\Modules\Invoices\Application\Services\Implementations;
 
-use App\Modules\Invoices\Application\Service\PaymentUriGeneratorService;
+use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use InvalidArgumentException;
 
 class PaymentUriGeneratorServiceImplementation implements PaymentUriGeneratorService

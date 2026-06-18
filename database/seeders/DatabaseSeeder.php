@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
 
         $ethWallet = Wallet::factory()->ethereum()->create([
             'merchant_id' => null,
-            'address' => '0x742d35Cc6634C0532925a3b844Bc9e7595f42f0E',
+            'address' => '0x60c858d4F2A2C8720434cBe429C8ff43B6E56F4F',
         ]);
 
         $usdtWallet = Wallet::factory()->usdt()->create([

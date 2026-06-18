@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoices\Application\Jobs;
 
-use App\Modules\Invoices\Application\Service\Blockchain\BlockchainStrategyFactory;
+use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyFactory;
 use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
 use App\Modules\Invoices\Domain\Events\BlockchainPaymentDetected;
 use App\Modules\Invoices\Domain\Models\Invoice;

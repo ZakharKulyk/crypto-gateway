@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Invoices\Application\Service\Blockchain;
+namespace App\Modules\Invoices\Application\Services\Blockchain;
 
 use App\Modules\Invoices\Domain\Models\Invoice;
 

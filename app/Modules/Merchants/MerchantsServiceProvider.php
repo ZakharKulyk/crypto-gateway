@@ -6,7 +6,7 @@ namespace App\Modules\Merchants;
 
 use App\Modules\Invoices\Domain\Events\InvoiceCreated;
 use App\Modules\Merchants\Application\Listeners\SendInvoiceCreatedNotification;
-use App\Modules\Merchants\Application\Service\Implementation\MerchantAuthServiceImplementation;
+use App\Modules\Merchants\Application\Service\Implementations\MerchantAuthServiceImplementation;
 use App\Modules\Merchants\Application\Service\MerchantAuthService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
