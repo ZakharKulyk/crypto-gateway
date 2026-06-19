@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Invoices\Infrastructure\Console;
 
 use App\Modules\Invoices\Application\Services\InvoiceService;
-use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
-use App\Modules\Invoices\Domain\Models\Invoice;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 

@@ -29,7 +29,7 @@ class CheckInvoicePaymentJob implements ShouldQueue
     {
         $invoice = Invoice::find($this->invoiceId);
 
-        if (!$invoice || $invoice->isTerminal()) {
+        if (!$invoice || $invoice->status->isTerminal()) {
             return;
         }
 

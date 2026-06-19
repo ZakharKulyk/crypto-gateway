@@ -14,6 +14,7 @@ use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Domain\Policies\InvoicePolicy;
 use App\Modules\Invoices\Infrastructure\Clients\EtherscanClient;
+use App\Modules\Invoices\Infrastructure\Console\DispatchInvoiceScannerCommand;
 use App\Modules\Invoices\Infrastructure\Console\ExpireInvoiceCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
@@ -49,11 +50,20 @@ class InvoicesServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->commands([
-                ExpireInvoiceCommand::class
+                ExpireInvoiceCommand::class,
+                DispatchInvoiceScannerCommand::class,
             ]);
 
             $this->app->resolving(Schedule::class, function (Schedule $schedule) {
-                $schedule->command('invoices:expire')->everyMinute()->withoutOverlapping();
+
+                $schedule->command('invoices:expire')
+                    ->everyMinute()
+                    ->withoutOverlapping();
+
+
+                $schedule->command('invoices:dispatch-scanners')
+                    ->repeatEvery(30)
+                    ->withoutOverlapping();
             });
         }
 
@@ -62,7 +72,5 @@ class InvoicesServiceProvider extends ServiceProvider
         Route::middleware('api')
             ->prefix('api')
             ->group(__DIR__ . '/routes.php');
-
     }
-
 }
