@@ -15,7 +15,8 @@ class RecordBlockchainPayment
         Log::info("=== Listener RecordBlockchainPayment СРАБОТАЛ ===", [
             'tx_hash' => $event->txHash,
             'invoice_id' => $event->invoiceId
-        ]);;
+        ]);
+        ;
         try {
             $networkName = match (strtoupper($event->currency)) {
                 'ETH' => 'ethereum',
@@ -44,7 +45,8 @@ class RecordBlockchainPayment
                 'message' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-            ]);;
+            ]);
+            ;
         }
 
     }

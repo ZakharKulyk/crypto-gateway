@@ -41,7 +41,8 @@ class InvoicesServiceProvider extends ServiceProvider
         );
         $this->app->singleton(
             EthereumScannerInterface::class,
-            EtherscanClient::class);
+            EtherscanClient::class
+        );
 
     }
 

@@ -10,7 +10,6 @@ use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use Illuminate\Console\Command;
 
-
 class DispatchInvoiceScannerCommand extends Command
 {
     protected $signature = 'invoices:dispatch-scanners';

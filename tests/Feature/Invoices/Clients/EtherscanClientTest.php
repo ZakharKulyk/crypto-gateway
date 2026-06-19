@@ -13,8 +13,9 @@ class EtherscanClientTest extends TestCase
 {
     public function test_scanner_correctly_parses_hex_block_number_into_integer(): void
     {
+
         Http::fake([
-            'api-sepolia.etherscan.io/*' => Http::response([
+            'api.etherscan.io/v2/api*' => Http::response([
                 'jsonrpc' => '2.0',
                 'id' => 83,
                 'result' => '0x4b789' // hexadecimal for 309129
@@ -32,7 +33,7 @@ class EtherscanClientTest extends TestCase
     {
 
         Http::fake([
-            'api-sepolia.etherscan.io/*' => Http::response([
+            'api.etherscan.io/v2/api*' => Http::response([
                 'status' => '0',
                 'message' => 'No transactions found',
                 'result' => 'No transactions found'
@@ -49,8 +50,9 @@ class EtherscanClientTest extends TestCase
 
     public function test_it_throws_exception_on_actual_etherscan_api_errors(): void
     {
+
         Http::fake([
-            'api-sepolia.etherscan.io/*' => Http::response([
+            'api.etherscan.io/v2/api*' => Http::response([
                 'status' => '0',
                 'message' => 'NOTOK',
                 'result' => 'Invalid API Key'
@@ -64,7 +66,4 @@ class EtherscanClientTest extends TestCase
 
         $client->getIncomingTransactions('0xAnyWallet');
     }
-
 }
-
-
