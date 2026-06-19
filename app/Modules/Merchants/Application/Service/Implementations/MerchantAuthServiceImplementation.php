@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Merchants\Application\Service\Implementation;
+namespace App\Modules\Merchants\Application\Service\Implementations;
 
 use App\Modules\Merchants\Application\Dto\LoginMerchantResponse;
 use App\Modules\Merchants\Application\Dto\RegisterMerchantResponse;

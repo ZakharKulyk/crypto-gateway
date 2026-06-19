@@ -2,22 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Invoices\Application\Service\Implementation;
+namespace App\Modules\Invoices\Application\Services\Implementations;
 
-use App\Modules\Invoices\Application\Service\InvoiceService;
-use App\Modules\Invoices\Application\Service\PaymentUriGeneratorService;
+use App\Modules\Invoices\Application\Services\InvoiceService;
+use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
 use App\Modules\Invoices\Domain\Events\InvoiceCreated;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Rates\Providers\RatesProvider;
-use App\Modules\Wallets\Domain\Models\Wallet;
+use App\Modules\Wallets\Application\Services\WalletService;
 use Illuminate\Support\Facades\DB;
 
 class InvoiceServiceImplementation implements InvoiceService
 {
     public function __construct(
         private RatesProvider              $ratesProvider,
-        private PaymentUriGeneratorService $paymentUriGeneratorService
+        private PaymentUriGeneratorService $paymentUriGeneratorService,
+        private WalletService              $walletService,
     ) {
     }
 
@@ -29,9 +30,9 @@ class InvoiceServiceImplementation implements InvoiceService
             $currencyRate = $this->ratesProvider->getRate($data['currency']);
             $cryptoAmount = $currencyRate->convertFromUsd($data['amount_usd']);
 
-            $wallet = Wallet::query()
-                ->where('currency', $data['currency'])
-                ->firstOrFail();
+            $walletAddress = $this->walletService->getAddressByCurrency($data['currency']);
+            $walletId = $this->walletService->getWalletIdByCurrency($data['currency']);
+
 
             $invoice = Invoice::create([
                 'merchant_id' => $merchantId,
@@ -40,8 +41,8 @@ class InvoiceServiceImplementation implements InvoiceService
                 'currency' => $data['currency'],
                 'rate_at_creation' => $currencyRate->usdRate,
                 'rate_source' => $currencyRate->source,
-                'wallet_address' => $wallet->address,
-                'wallet_id' => $wallet->id,
+                'wallet_address' => $walletAddress,
+                'wallet_id' => $walletId,
                 'status' => InvoiceStatus::PENDING,
                 'order_id' => $data['order_id'] ?? null,
                 'description' => $data['description'] ?? null,
@@ -50,7 +51,7 @@ class InvoiceServiceImplementation implements InvoiceService
             ]);
 
 
-            $paymentUri = $this->paymentUriGeneratorService->generate($invoice->currency, $wallet->address, $cryptoAmount);
+            $paymentUri = $this->paymentUriGeneratorService->generate($invoice->currency, $walletAddress, $cryptoAmount);
 
             $invoice->setAttribute('payment_uri', $paymentUri);
 

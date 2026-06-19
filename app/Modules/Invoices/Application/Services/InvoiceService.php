@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Invoices\Application\Service;
+namespace App\Modules\Invoices\Application\Services;
 
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Http\Requests\CreateInvoiceRequest;

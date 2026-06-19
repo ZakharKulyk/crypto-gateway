@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Invoices\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Invoices\Application\Service\InvoiceService;
+use App\Modules\Invoices\Application\Services\InvoiceService;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Http\Requests\CreateInvoiceRequest;
 use App\Modules\Invoices\Http\Resources\InvoiceResource;

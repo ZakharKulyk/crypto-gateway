@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Invoices;
 
-use App\Modules\Invoices\Application\Service\PaymentUriGeneratorService;
+use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Merchants\Domain\Models\Merchant;
 use App\Modules\Rates\Domain\ValueObjects\CurrencyRate;
 use App\Modules\Rates\Providers\RatesProvider;

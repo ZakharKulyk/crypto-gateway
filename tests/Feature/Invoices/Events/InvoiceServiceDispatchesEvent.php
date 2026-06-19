@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Invoices\Events;
 
 
-use App\Modules\Invoices\Application\Service\InvoiceService;
+use App\Modules\Invoices\Application\Services\InvoiceService;
 use App\Modules\Invoices\Domain\Events\InvoiceCreated;
 use App\Modules\Merchants\Domain\Models\Merchant;
 use App\Modules\Rates\Domain\ValueObjects\CurrencyRate;
