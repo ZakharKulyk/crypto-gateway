@@ -13,22 +13,31 @@ class EtherscanClient implements EthereumScannerInterface
 {
     private string $baseUrl;
     private string $apiKey;
+    private int $chainId;
 
     public function __construct()
     {
         // retrieving config. for testnet we have Sepolia URL in config/services.php
-        $this->baseUrl = config('services.etherscan.api_url', 'https://api-sepolia.etherscan.io/api');
+        $this->baseUrl = config('services.etherscan.api_url', 'https://api.etherscan.io/v2/api');
         $this->apiKey = config('services.etherscan.api_key', '');
+
+        $networkName = config('services.etherscan.chain', 'sepolia');
+
+        $this->chainId = match (strtolower($networkName)) {
+            'mainnet' => 1,
+            'sepolia' => 11155111,
+            'holesky' => 17000,
+            default   => (int)$networkName,
+        };
     }
 
     public function getIncomingTransactions(string $address): array
     {
         try {
-            // 3 retries with 100ms delay between them, and a timeout of 10 seconds for each request to handle
-            // Etherscan's rate limits and potential network issues
             $response = Http::retry(3, 100)
                 ->timeout(10)
                 ->get($this->baseUrl, [
+                    'chainid' => $this->chainId,
                     'module' => 'account',
                     'action' => 'txlist',
                     'address' => $address,
@@ -46,13 +55,10 @@ class EtherscanClient implements EthereumScannerInterface
 
             $data = $response->json();
 
-            // specifics of Etherscan (fake 200 OK when no transaction found)
             if (isset($data['status']) && $data['status'] === '0') {
                 if (($data['message'] ?? '') === 'No transactions found') {
                     return [];
                 }
-
-                // if status 0, but not "No transactions found" means error of kind (banned api key, invalid address, etc.)
                 throw new RuntimeException("Etherscan API Error: " . ($data['result'] ?? 'Unknown error'));
             }
 
@@ -70,6 +76,7 @@ class EtherscanClient implements EthereumScannerInterface
             $response = Http::retry(3, 100)
                 ->timeout(5)
                 ->get($this->baseUrl, [
+                    'chainid' => $this->chainId,
                     'module' => 'proxy',
                     'action' => 'eth_blockNumber',
                     'apikey' => $this->apiKey,
@@ -81,16 +88,21 @@ class EtherscanClient implements EthereumScannerInterface
 
             $data = $response->json();
 
+
+            if (isset($data['error'])) {
+                throw new RuntimeException("Etherscan Proxy Error: " . ($data['error']['message'] ?? 'Unknown error'));
+            }
+
             if (!isset($data['result'])) {
                 throw new RuntimeException("Unexpected Etherscan response structure for block number.");
             }
 
-            // convert HEX into  decimal
-            return (int) hexdec($data['result']);
+            return (int)hexdec($data['result']);
 
         } catch (\Throwable $e) {
             Log::error("EtherscanClient failed to fetch current block number: " . $e->getMessage());
             throw $e;
         }
     }
+
 }

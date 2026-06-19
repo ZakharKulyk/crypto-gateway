@@ -41,7 +41,8 @@ return [
     ],
 
     'etherscan' => [
-        'api_url' => env('ETHERSCAN_API_URL', 'https://api-sepolia.etherscan.io/api'),
+        'api_url' => env('ETHERSCAN_API_URL', 'https://api.etherscan.io/v2/api'),
         'api_key' => env('ETHERSCAN_API_KEY', ''),
+        'chain'   => env('ETHERSCAN_CHAIN', 'sepolia'),
     ],
 ];

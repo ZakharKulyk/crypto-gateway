@@ -62,7 +62,7 @@ class InvoicesServiceProvider extends ServiceProvider
 
 
                 $schedule->command('invoices:dispatch-scanners')
-                    ->repeatEvery(30)
+                    ->everyMinute()
                     ->withoutOverlapping();
             });
         }
