@@ -6,12 +6,14 @@ namespace App\Modules\Invoices;
 
 use App\Modules\Invoices\Application\Services\Blockchain\BlockChainStrategyInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
+use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceServiceImplementation;
 use App\Modules\Invoices\Application\Services\Implementations\PaymentUriGeneratorServiceImplementation;
 use App\Modules\Invoices\Application\Services\InvoiceService;
 use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Domain\Policies\InvoicePolicy;
+use App\Modules\Invoices\Infrastructure\Clients\EtherscanClient;
 use App\Modules\Invoices\Infrastructure\Console\ExpireInvoiceCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
@@ -36,6 +38,10 @@ class InvoicesServiceProvider extends ServiceProvider
             BlockChainStrategyInterface::class,
             EthereumBlockchainStrategy::class
         );
+        $this->app->singleton(
+            EthereumScannerInterface::class,
+            EtherscanClient::class);
+
     }
 
 

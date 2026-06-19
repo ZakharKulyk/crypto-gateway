@@ -40,4 +40,8 @@ return [
         'timeout' => env('GO_RATES_TIMEOUT', 3),
     ],
 
+    'etherscan' => [
+        'api_url' => env('ETHERSCAN_API_URL', 'https://api-sepolia.etherscan.io/api'),
+        'api_key' => env('ETHERSCAN_API_KEY', ''),
+    ],
 ];

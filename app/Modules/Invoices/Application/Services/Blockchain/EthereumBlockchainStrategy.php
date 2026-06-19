@@ -9,15 +9,16 @@ use App\Modules\Invoices\Domain\Models\Invoice;
 class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 {
     public function __construct(
-        private EtherscanClient $etherscanClient
-    ) {
+        private EthereumScannerInterface $ethereumScanner
+    )
+    {
     }
 
     public function fetchIncomingPayments(Invoice $invoice): array
     {
         //getting current transaction and current block number
-        $transactions = $this->etherscanClient->getIncomingTransactions($invoice->wallet_address);
-        $currentBlock = $this->etherscanClient->getCurrentBlockNumber();
+        $transactions = $this->ethereumScanner->getIncomingTransactions($invoice->wallet_address);
+        $currentBlock = $this->ethereumScanner->getCurrentBlockNumber();
 
         $matchedPayments = [];
 
