@@ -191,6 +191,17 @@ class Invoice extends Model
         return !$this->isExpired() && !$this->status->isTerminal();
     }
 
+    public function scopeFilteredDates(Builder $query, ?string $from, ?string $to): Builder
+    {
+        if ($from) {
+            $query->where('created_at', '>=', \Illuminate\Support\Carbon::parse($from)->startOfDay());
+        }
+        if ($to) {
+            $query->where('created_at', '<=', \Illuminate\Support\Carbon::parse($to)->endOfDay());
+        }
+        return $query;
+    }
+
     public static function newFactory()
     {
         return InvoiceFactory::new();
