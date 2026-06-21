@@ -18,6 +18,5 @@ class SendInvoiceCreatedNotification implements ShouldQueue
         if ($merchant) {
             $merchant->notify(new InvoiceCreatedNotification($event));
         }
-
     }
 }

@@ -12,6 +12,7 @@ use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Rates\Providers\RatesProvider;
 use App\Modules\Wallets\Application\Services\WalletService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class InvoiceServiceImplementation implements InvoiceService
 {
@@ -48,6 +49,17 @@ class InvoiceServiceImplementation implements InvoiceService
                 'description' => $data['description'] ?? null,
                 'redirect_url' => $data['redirect_url'] ?? null,
                 'expires_at' => now()->addMinutes(30),
+            ]);
+
+            Log::info("Invoice created", [
+                'invoice_id' => $invoice->id,
+                'merchant_id' => $merchantId,
+                'amount_usd' => $data['amount_usd'],
+                'amount_crypto' => $cryptoAmount,
+                'currency' => $data['currency'],
+                'wallet_address' => $walletAddress,
+                'module' => 'Invoices',
+                'layer' => 'Application/Service',
             ]);
 
 

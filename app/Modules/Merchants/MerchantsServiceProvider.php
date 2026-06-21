@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Merchants;
 
 use App\Modules\Invoices\Domain\Events\InvoiceCreated;
+use App\Modules\Invoices\Domain\Events\InvoiceStatusChanged;
 use App\Modules\Merchants\Application\Listeners\SendInvoiceCreatedNotification;
+use App\Modules\Merchants\Application\Listeners\SendInvoiceStatusChangedNotification;
+use App\Modules\Merchants\Application\Notification\InvoiceStatusChangedNotification;
 use App\Modules\Merchants\Application\Service\Implementations\MerchantAuthServiceImplementation;
 use App\Modules\Merchants\Application\Service\MerchantAuthService;
 use Illuminate\Support\Facades\Event;
@@ -27,6 +30,11 @@ class MerchantsServiceProvider extends ServiceProvider
         Event::listen(
             InvoiceCreated::class,
             SendInvoiceCreatedNotification::class,
+        );
+
+        Event::listen(
+            InvoiceStatusChanged::class,
+            SendInvoiceStatusChangedNotification::class
         );
 
         Route::middleware('api')

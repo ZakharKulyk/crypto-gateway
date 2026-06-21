@@ -12,11 +12,14 @@ class RecordBlockchainPayment
 {
     public function handle(BlockchainPaymentDetected $event): void
     {
-        Log::info("=== Listener RecordBlockchainPayment СРАБОТАЛ ===", [
+
+        Log::info("Blockchain payment detected. Processing database record.", [
+            'invoice_id' => $event->invoiceId,
             'tx_hash' => $event->txHash,
-            'invoice_id' => $event->invoiceId
+            'currency' => $event->currency,
+            'amount' => $event->amountReceived,
         ]);
-        ;
+
         try {
             $networkName = match (strtoupper($event->currency)) {
                 'ETH' => 'ethereum',
@@ -38,15 +41,27 @@ class RecordBlockchainPayment
                     'detected_at' => now(),
                 ]
             );
-            Log::info("=== Платеж успешно создан/обновлен с ID: {$payment->id} ===");
+            Log::info($payment->wasRecentlyCreated ? "New payment record successfully created." : "Payment record successfully updated.", [
+                'payment_id' => $payment->id,
+                'invoice_id' => $payment->invoice_id,
+                'tx_hash' => $payment->tx_hash,
+                'confirmations' => $payment->confirmations,
+            ]);
+
 
         } catch (\Exception $e) {
-            Log::error("=== ОШИБКА СОХРАНЕНИЯ ПЛАТЕЖА ===", [
-                'message' => $e->getMessage(),
+
+            Log::critical("CRITICAL: Failed to record blockchain payment in database.", [
+                'invoice_id' => $event->invoiceId,
+                'tx_hash' => $event->txHash,
+                'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
             ]);
-            ;
+
+            throw $e;
+
         }
 
     }

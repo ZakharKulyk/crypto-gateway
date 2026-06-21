@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Invoices;
 
+use App\Modules\Invoices\Application\Services\InvoiceService;
 use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
+use App\Modules\Invoices\Domain\Events\BlockchainPaymentDetected;
 use App\Modules\Merchants\Domain\Models\Merchant;
+use App\Modules\Payments\Application\Listeners\RecordBlockchainPayment;
 use App\Modules\Rates\Domain\ValueObjects\CurrencyRate;
 use App\Modules\Rates\Providers\RatesProvider;
+use App\Modules\Wallets\Application\Services\WalletService;
 use App\Modules\Wallets\Domain\Models\Wallet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -168,5 +173,54 @@ class CreateInvoiceTest extends TestCase
 
         $response = $this->json('POST', '/api/v1/invoices', array_merge($this->validPayload, ['amount_usd' => -100]));
         $response->assertStatus(422)->assertJsonValidationErrors(['amount_usd']);
+    }
+
+    public function test_create_invoice_logs_correct_data_and_module_context(): void
+    {
+
+        $merchant = Merchant::factory()->create();
+        $merchantId = (string)$merchant->id;
+
+        $wallet = Wallet::factory()->create([
+            'currency' => 'ETH',
+            'address' => '0xTargetWalletAddress'
+        ]);
+
+
+        Log::shouldReceive('info')
+            ->once()
+            ->withArgs(function ($message, $context) use ($merchantId) {
+                return $message === 'Invoice created'
+                    && $context['merchant_id'] === $merchantId
+                    && $context['amount_usd'] === 100.00
+                    && $context['currency'] === 'ETH'
+                    && $context['wallet_address'] === '0xTargetWalletAddress';
+            });
+
+
+        $ratesProviderMock = $this->mock(RatesProvider::class);
+        $ratesProviderMock->shouldReceive('getRate')
+            ->with('ETH')
+            ->andReturn(new CurrencyRate('ETH', 3500.00, 'binance', now()->toISOString()));
+
+        $walletServiceMock = $this->mock(WalletService::class);
+        $walletServiceMock->shouldReceive('getAddressByCurrency')->with('ETH')->andReturn('0xTargetWalletAddress');
+        $walletServiceMock->shouldReceive('getWalletIdByCurrency')->with('ETH')->andReturn($wallet->id);
+
+        $uriMock = $this->mock(PaymentUriGeneratorService::class);
+        $uriMock->shouldReceive('generate')->andReturn('ethereum:0xTargetWalletAddress?amount=0.0285');
+
+        /** @var InvoiceService $service */
+        $service = app(InvoiceService::class);
+
+        $data = [
+            'amount_usd' => 100.00,
+            'currency' => 'ETH',
+            'order_id' => 'ORDER-999',
+            'description' => 'Test payment description',
+        ];
+
+
+        $service->createInvoice($data, $merchantId);
     }
 }
