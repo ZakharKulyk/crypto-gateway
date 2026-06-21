@@ -7,6 +7,7 @@ namespace App\Modules\Invoices\Application\Jobs;
 use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyFactory;
 use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
 use App\Modules\Invoices\Domain\Events\BlockchainPaymentDetected;
+use App\Modules\Invoices\Domain\Events\InvoiceStatusChanged;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -34,7 +35,20 @@ class CheckInvoicePaymentJob implements ShouldQueue
         }
 
         if ($invoice->expires_at->isPast() && $invoice->status === InvoiceStatus::PENDING) {
+            $oldStatus = $invoice->status->value;
             $invoice->transitionTo(InvoiceStatus::EXPIRED);
+
+            event(new InvoiceStatusChanged(
+                invoiceId: (string)$invoice->id,
+                oldStatus: $oldStatus,
+                newStatus: InvoiceStatus::EXPIRED->value,
+                currency: $invoice->currency,
+                amountUsd: (float)$invoice->amount_usd,
+                amountCrypto: (string)$invoice->amount_crypto,
+                txHash: null,
+                merchantId: $invoice->merchant_id,
+            ));
+
             return;
         }
 
@@ -53,12 +67,38 @@ class CheckInvoicePaymentJob implements ShouldQueue
             ));
 
             if ($invoice->status === InvoiceStatus::PENDING) {
+                $oldStatus = $invoice->status->value;
                 $invoice->transitionTo(InvoiceStatus::CONFIRMING);
+
+                event(new InvoiceStatusChanged(
+                    invoiceId: (string)$invoice->id,
+                    oldStatus: $oldStatus,
+                    newStatus: InvoiceStatus::CONFIRMING->value,
+                    currency: $invoice->currency,
+                    amountUsd: (float)$invoice->amount_usd,
+                    amountCrypto: (string)$invoice->amount_crypto,
+                    txHash: $paymentData['tx_hash'],
+                    merchantId: $invoice->merchant_id,
+                ));
             }
 
             if ($paymentData['confirmations'] >= 12 && $invoice->status === InvoiceStatus::CONFIRMING) {
+                $oldStatus = $invoice->status->value;
+
                 $invoice->transitionTo(InvoiceStatus::CONFIRMED);
                 $invoice->transitionTo(InvoiceStatus::SETTLED);
+
+                event(new InvoiceStatusChanged(
+                    invoiceId: (string)$invoice->id,
+                    oldStatus: $oldStatus,
+                    newStatus: InvoiceStatus::SETTLED->value,
+                    currency: $invoice->currency,
+                    amountUsd: (float)$invoice->amount_usd,
+                    amountCrypto: (string)$invoice->amount_crypto,
+                    txHash: $paymentData['tx_hash'],
+                    merchantId: $invoice->merchant_id,
+                ));
+
             }
         }
     }
