@@ -1,21 +1,48 @@
-version: '3.8'
-
 services:
   php:
     build:
-      # ИСПРАВЛЕНО: Теперь Docker знает, что за контекстом сборки нужно идти в папку лары
-      context: ./laravel-app 
+      context: ./laravel-app
       dockerfile: Dockerfile
     container_name: crypto_app
     ports:
       - "8000:80"
     volumes:
-      # ИСПРАВЛЕНО: Монтируем в контейнер именно папку с кодом Laravel, а не корень проекта
       - ./laravel-app:/var/www/html
     depends_on:
       - mysql
       - redis
     working_dir: /var/www/html
+
+  queue-worker:
+    build:
+      context: ./laravel-app
+      dockerfile: Dockerfile
+    container_name: crypto_queue_worker
+    restart: always
+    command: php artisan queue:work --queue=default,rates --tries=3
+    volumes:
+      - ./laravel-app:/var/www/html
+    depends_on:
+      - mysql
+      - redis
+    working_dir: /var/www/html
+
+  go-rates:
+    build:
+      context: ./go-rates
+      dockerfile: Dockerfile
+    container_name: crypto_go_rates
+    ports:
+      - "8080:8080"
+
+
+    environment:
+    - APP_ENV=local
+    - PORT=8080
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+    depends_on:
+    - redis
 
   mysql:
     image: mysql:8.0
