@@ -10,12 +10,14 @@ import (
 )
 
 type BinanceProvider struct {
-	client *http.Client
+	client  *http.Client
+	baseURL string
 }
 
 func NewBinanceProvider() *BinanceProvider {
 	return &BinanceProvider{
-		client: &http.Client{Timeout: time.Second * 5},
+		client:  &http.Client{Timeout: time.Second * 5},
+		baseURL: "https://api.binance.com",
 	}
 }
 
@@ -25,7 +27,7 @@ type BinanceTicker struct {
 }
 
 func (b *BinanceProvider) GetRates(ctx context.Context, symbols []string) (Rates, error) {
-	url := `https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT"]`
+	url := fmt.Sprintf("%s/api/v3/ticker/price?symbols=[%%22BTCUSDT%%22,%%22ETHUSDT%%22]", b.baseURL)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 
