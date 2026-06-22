@@ -38,6 +38,7 @@ class GoRatesClient implements RatesProvider
 
         if ($response !== null) {
             $rates = $this->parseResponse($response);
+
             $this->cacheRates($rates);
             return $rates;
         }

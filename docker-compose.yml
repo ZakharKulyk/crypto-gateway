@@ -1,31 +1,36 @@
+version: '3.8'
+
 services:
   php:
     build:
-      context: .
+      # ИСПРАВЛЕНО: Теперь Docker знает, что за контекстом сборки нужно идти в папку лары
+      context: ./laravel-app 
       dockerfile: Dockerfile
     container_name: crypto_app
     ports:
       - "8000:80"
     volumes:
-      - .:/var/www/html
+      # ИСПРАВЛЕНО: Монтируем в контейнер именно папку с кодом Laravel, а не корень проекта
+      - ./laravel-app:/var/www/html
     depends_on:
       - mysql
       - redis
     working_dir: /var/www/html
 
   mysql:
-    image: mysql:8.0 # Образ MySQL версії 8.0
-    container_name: crypto_mysql # Ім'я контейнера з базою даних
-    restart: always # Автоматичний перезапуск контейнера при помилках або перезавантаженні Docker
+    image: mysql:8.0
+    container_name: crypto_mysql
+    restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: root # Пароль адміністратора бази даних
-      MYSQL_DATABASE: crypto_db # Назва бази даних, яка створюється при запуску контейнера
-      MYSQL_USER: crypto_user  # Користувач для підключення з PHP
-      MYSQL_PASSWORD: crypto_password # Пароль цього користувача
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: crypto_db
+      MYSQL_USER: crypto_user
+      MYSQL_PASSWORD: crypto_password
     ports:
-      - "3307:3306" # Відкриваємо порт MySQL для доступу ззовні (необов'язково, якщо ви використовуєте лише всередину Docker)
+      - "3307:3306"
     volumes:
-      - mysql_crypto_data:/var/lib/mysql # Зберігаємо дані MySQL на хості, щоб вони не втрачалися при перезапуску контейнера
+      - mysql_crypto_data:/var/lib/mysql
+
   redis:
     image: redis:7-alpine
     container_name: crypto_redis
@@ -37,9 +42,4 @@ services:
 
 volumes:
   mysql_crypto_data:
-  redis_crypto_data: # Ім'я тому для зберігання даних Redis
-
-
-
-
-
+  redis_crypto_data:
