@@ -15,7 +15,7 @@ func NewMemoryRatesRepository() *MemoryRatesRepository {
 	return &MemoryRatesRepository{}
 }
 
-func (r *MemoryRatesRepository) save(ctx context.Context, rates model.RatesResponse) error {
+func (r *MemoryRatesRepository) Save(ctx context.Context, rates model.RatesResponse) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.rates = rates

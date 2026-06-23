@@ -36,13 +36,13 @@ return [
     ],
 
     'go_rates' => [
-        'base_url' => env('GO_RATES_URL', 'http://localhost:8080'),
+        'base_url' => env('GO_RATES_URL', 'http://go-rates:8080/api/v1'),
         'timeout' => env('GO_RATES_TIMEOUT', 3),
     ],
 
     'etherscan' => [
         'api_url' => env('ETHERSCAN_API_URL', 'https://api.etherscan.io/v2/api'),
         'api_key' => env('ETHERSCAN_API_KEY', ''),
-        'chain'   => env('ETHERSCAN_CHAIN', 'sepolia'),
+        'chain' => env('ETHERSCAN_CHAIN', 'sepolia'),
     ],
 ];

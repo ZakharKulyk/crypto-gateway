@@ -67,7 +67,6 @@ func (b *BinanceProvider) GetRates(ctx context.Context, symbols []string) (Rates
 		}
 	}
 
-	// Стабильный курс для USDT
 	result["USDT"] = 1.0
 
 	return result, nil
