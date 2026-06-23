@@ -8,14 +8,12 @@ use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
 
 readonly class InvoiceHistoryFilters
 {
-
     public function __construct(
         public ?InvoiceStatus $status,
         public ?string        $currency,
         public ?string        $dateFrom,
         public ?string        $dateTo,
-    )
-    {
+    ) {
     }
 
     public static function fromRequest(array $request): self

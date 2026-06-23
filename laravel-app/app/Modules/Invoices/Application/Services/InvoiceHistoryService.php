@@ -11,7 +11,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 interface InvoiceHistoryService
 {
-
     public function getPaginatedHistory(Merchant $merchant, InvoiceHistoryFilters $filters, int $perPage): LengthAwarePaginator;
 
     public function exportToCsv(Merchant $merchant, InvoiceHistoryFilters $filters): StreamedResponse;
