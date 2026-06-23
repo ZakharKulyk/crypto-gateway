@@ -13,7 +13,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InvoiceHistoryServiceImplementation implements InvoiceHistoryService
 {
-
     public function getPaginatedHistory(Merchant $merchant, InvoiceHistoryFilters $filters, int $perPage = 20): LengthAwarePaginator
     {
         return $this->buildFilteredQuery($merchant, $filters)

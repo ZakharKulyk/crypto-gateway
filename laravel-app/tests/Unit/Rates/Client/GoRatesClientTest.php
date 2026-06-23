@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Modules\Rates\Infrastructure\Client;
+namespace Rates\Client;
 
 use App\Modules\Rates\Domain\Dto\RatesResponse;
 use App\Modules\Rates\Domain\Exceptions\RateUnavailableException;

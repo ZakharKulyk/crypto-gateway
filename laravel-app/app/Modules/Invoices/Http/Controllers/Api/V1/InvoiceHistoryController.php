@@ -13,7 +13,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InvoiceHistoryController extends Controller
 {
-
     public function __construct(private InvoiceHistoryService $historyService)
     {
     }

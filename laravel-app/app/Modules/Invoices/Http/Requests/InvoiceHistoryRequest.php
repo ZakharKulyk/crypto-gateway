@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-
 namespace App\Modules\Invoices\Http\Requests;
 
 use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
