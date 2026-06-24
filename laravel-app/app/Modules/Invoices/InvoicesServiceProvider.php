@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoices;
 
-use App\Modules\Invoices\Application\Services\Blockchain\BlockChainStrategyInterface;
+use App\Modules\Invoices\Application\Services\Blockchain\BitcoinBlockchainStrategy;
+use App\Modules\Invoices\Application\Services\Blockchain\BitcoinScannerInterface;
+use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceHistoryServiceImplementation;
@@ -15,6 +17,7 @@ use App\Modules\Invoices\Application\Services\InvoiceService;
 use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Domain\Policies\InvoicePolicy;
+use App\Modules\Invoices\Infrastructure\Clients\BlockstreamBitcoinClient;
 use App\Modules\Invoices\Infrastructure\Clients\EtherscanClient;
 use App\Modules\Invoices\Infrastructure\Console\DispatchInvoiceScannerCommand;
 use App\Modules\Invoices\Infrastructure\Console\ExpireInvoiceCommand;
@@ -38,7 +41,7 @@ class InvoicesServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
-            BlockChainStrategyInterface::class,
+            BlockchainStrategyInterface::class,
             EthereumBlockchainStrategy::class
         );
         $this->app->singleton(
@@ -49,7 +52,14 @@ class InvoicesServiceProvider extends ServiceProvider
             InvoiceHistoryService::class,
             InvoiceHistoryServiceImplementation::class
         );
-
+        $this->app->bind(
+            BitcoinScannerInterface::class,
+            BlockstreamBitcoinClient::class,
+        );
+        $this->app->bind(
+            BlockchainStrategyInterface::class,
+            BitcoinBlockchainStrategy::class,
+        );
     }
 
 

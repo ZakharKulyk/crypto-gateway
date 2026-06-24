@@ -6,7 +6,7 @@ namespace App\Modules\Invoices\Application\Services\Blockchain;
 
 use App\Modules\Invoices\Domain\Models\Invoice;
 
-interface BlockChainStrategyInterface
+interface BlockchainStrategyInterface
 {
     /**
      * Scans the blockchain and returns an array of standardized objects

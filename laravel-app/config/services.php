@@ -45,4 +45,8 @@ return [
         'api_key' => env('ETHERSCAN_API_KEY', ''),
         'chain' => env('ETHERSCAN_CHAIN', 'sepolia'),
     ],
+
+    'blockstream' => [
+        'network' => env('BITCOIN_NETWORK', 'testnet4'),
+    ],
 ];

@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 
+
 namespace App\Modules\Invoices\Infrastructure\Console;
 
 use App\Modules\Invoices\Application\Jobs\CheckInvoicePaymentJob;
