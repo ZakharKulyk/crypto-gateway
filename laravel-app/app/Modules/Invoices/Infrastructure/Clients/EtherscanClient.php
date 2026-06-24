@@ -17,7 +17,6 @@ class EtherscanClient implements EthereumScannerInterface
 
     public function __construct()
     {
-        // retrieving config. for testnet we have Sepolia URL in config/services.php
         $this->baseUrl = config('services.etherscan.api_url', 'https://api.etherscan.io/v2/api');
         $this->apiKey = config('services.etherscan.api_key', '');
 

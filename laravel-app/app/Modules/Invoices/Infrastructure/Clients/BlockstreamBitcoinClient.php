@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Modules\Invoices\Infrastructure\Clients;
 
 use App\Modules\Invoices\Application\Services\Blockchain\BitcoinScannerInterface;
+use App\Modules\Invoices\Domain\Exceptions\BlockstreamHttpException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -30,21 +31,20 @@ class BlockstreamBitcoinClient implements BitcoinScannerInterface
 
     public function getIncomingTransactions(string $address): array
     {
-        try {
-            $response = Http::retry(3, 100)
-                ->timeout(10)
-                ->get("{$this->baseUrl}/address/{$address}/txs");
+        $response = Http::retry(3, 100)
+            ->timeout(10)
+            ->throw(null)
+            ->get("{$this->baseUrl}/address/{$address}/txs");
 
-            if ($response->failed()) {
-                throw new RuntimeException("Blockstream HTTP request failed with status: " . $response->status());
-            }
-
-            return $response->json() ?? [];
-
-        } catch (Throwable $e) {
-            Log::error("BlockstreamBitcoinClient failed to fetch transactions for address [{$address}]: " . $e->getMessage());
-            throw $e;
+        if ($response->failed()) {
+            throw new BlockstreamHttpException(
+                status: $response->status(),
+                body: $response->body(),
+                message: "Blockstream HTTP request failed with status: {$response->status()}"
+            );
         }
+
+        return $response->json() ?? [];
     }
 
     public function getCurrentBlockNumber(): int
