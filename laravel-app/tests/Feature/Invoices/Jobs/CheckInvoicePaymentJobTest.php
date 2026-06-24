@@ -23,7 +23,7 @@ class CheckInvoicePaymentJobTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_transitions_invoice_to_settled_when_confirmations_are_enough(): void
+    public function test_transitions_invoice_to_settled_when_confirmations_are_enough(): void
     {
         Event::fake([BlockchainPaymentDetected::class]);
 

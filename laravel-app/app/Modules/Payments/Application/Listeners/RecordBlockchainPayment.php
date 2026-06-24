@@ -37,7 +37,7 @@ class RecordBlockchainPayment
                     'amount_received' => $event->amountReceived,
                     'network' => $networkName,
                     'confirmations' => $event->confirmations,
-                    'confirmations_required' => $event->currency === 'ETH' ? 12 : 1,
+                    'confirmations_required' => $event->requiredConfirmations,
                     'detected_at' => now(),
                 ]
             );

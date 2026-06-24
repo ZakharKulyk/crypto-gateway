@@ -30,7 +30,8 @@ class RecordBlockchainPaymentLogTest extends TestCase
             toAddress: '0xto...',
             amountReceived: 0.05,
             confirmations: 1,
-            currency: 'ETH'
+            currency: 'ETH',
+            requiredConfirmations: 12
         );
 
         $listener = new RecordBlockchainPayment();
@@ -59,7 +60,8 @@ class RecordBlockchainPaymentLogTest extends TestCase
             toAddress: '0xto...',
             amountReceived: 0.05,
             confirmations: 1,
-            currency: 'ETH'
+            currency: 'ETH',
+            requiredConfirmations: 12,
         );
 
         $listener = new RecordBlockchainPayment();

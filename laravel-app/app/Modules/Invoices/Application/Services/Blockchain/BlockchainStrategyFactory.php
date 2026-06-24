@@ -10,14 +10,16 @@ class BlockchainStrategyFactory
 {
     public function __construct(
         private EthereumBlockchainStrategy $ethereumStrategy,
-    ) {
+        private BitcoinBlockchainStrategy  $bitcoinStrategy,
+    )
+    {
     }
 
     public function make(string $currency): BlockchainStrategyInterface
     {
         return match (strtoupper($currency)) {
             'ETH' => $this->ethereumStrategy,
-            // 'BTC' => $this->bitcoinStrategy,
+            'BTC' => $this->bitcoinStrategy,
             // 'USDT' => $this->tronUsdtStrategy,
             default => throw new InvalidArgumentException("Unsupported blockchain strategy for currency: {$currency}"),
         };
