@@ -79,6 +79,8 @@ class CheckInvoicePaymentJob implements ShouldQueue
                 $oldStatus = $invoice->status->value;
                 $invoice->transitionTo(InvoiceStatus::CONFIRMING);
 
+                $invoice->status = InvoiceStatus::CONFIRMING;
+
                 event(new InvoiceStatusChanged(
                     invoiceId: (string)$invoice->id,
                     oldStatus: $oldStatus,
@@ -90,12 +92,13 @@ class CheckInvoicePaymentJob implements ShouldQueue
                     merchantId: $invoice->merchant_id,
                 ));
             }
-
             if ($paymentData['confirmations'] >= $requiredConfirmations && $invoice->status === InvoiceStatus::CONFIRMING) {
                 $oldStatus = $invoice->status->value;
 
                 $invoice->transitionTo(InvoiceStatus::CONFIRMED);
                 $invoice->transitionTo(InvoiceStatus::SETTLED);
+
+                $invoice->status = InvoiceStatus::SETTLED;
 
                 event(new InvoiceStatusChanged(
                     invoiceId: (string)$invoice->id,

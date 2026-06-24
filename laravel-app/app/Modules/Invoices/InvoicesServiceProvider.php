@@ -6,6 +6,7 @@ namespace App\Modules\Invoices;
 
 use App\Modules\Invoices\Application\Services\Blockchain\BitcoinBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\BitcoinScannerInterface;
+use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyFactory;
 use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
@@ -40,28 +41,32 @@ class InvoicesServiceProvider extends ServiceProvider
             PaymentUriGeneratorServiceImplementation::class
         );
 
-        $this->app->bind(
-            BlockchainStrategyInterface::class,
-            EthereumBlockchainStrategy::class
-        );
         $this->app->singleton(
             EthereumScannerInterface::class,
             EtherscanClient::class
         );
+
         $this->app->bind(
             InvoiceHistoryService::class,
             InvoiceHistoryServiceImplementation::class
         );
+
         $this->app->bind(
             BitcoinScannerInterface::class,
             BlockstreamBitcoinClient::class,
         );
-        $this->app->bind(
-            BlockchainStrategyInterface::class,
-            BitcoinBlockchainStrategy::class,
-        );
-    }
 
+
+        $this->app->singleton(EthereumBlockchainStrategy::class);
+        $this->app->singleton(BitcoinBlockchainStrategy::class);
+
+        $this->app->singleton(BlockchainStrategyFactory::class, function ($app) {
+            return new BlockchainStrategyFactory(
+                $app->make(EthereumBlockchainStrategy::class),
+                $app->make(BitcoinBlockchainStrategy::class)
+            );
+        });
+    }
 
     public function boot(): void
     {

@@ -12,12 +12,12 @@ class RecordBlockchainPayment
 {
     public function handle(BlockchainPaymentDetected $event): void
     {
-
         Log::info("Blockchain payment detected. Processing database record.", [
             'invoice_id' => $event->invoiceId,
             'tx_hash' => $event->txHash,
             'currency' => $event->currency,
             'amount' => $event->amountReceived,
+            'confirmations' => $event->confirmations,
         ]);
 
         try {
@@ -27,6 +27,17 @@ class RecordBlockchainPayment
                 'TRX', 'USDT' => 'tron',
                 default => strtolower($event->currency),
             };
+
+            $existingPayment = Payment::where('tx_hash', $event->txHash)->first();
+            $isConfirmedNow = $event->confirmations >= $event->requiredConfirmations;
+
+            if ($existingPayment && $existingPayment->confirmed_at !== null) {
+                $confirmedAt = $existingPayment->confirmed_at;
+            } elseif ($isConfirmedNow) {
+                $confirmedAt = now();
+            } else {
+                $confirmedAt = null;
+            }
 
             $payment = Payment::updateOrCreate(
                 ['tx_hash' => $event->txHash],
@@ -38,31 +49,29 @@ class RecordBlockchainPayment
                     'network' => $networkName,
                     'confirmations' => $event->confirmations,
                     'confirmations_required' => $event->requiredConfirmations,
-                    'detected_at' => now(),
+                    'detected_at' => $existingPayment ? $existingPayment->detected_at : now(),
+                    'confirmed_at' => $confirmedAt,
                 ]
             );
+
             Log::info($payment->wasRecentlyCreated ? "New payment record successfully created." : "Payment record successfully updated.", [
                 'payment_id' => $payment->id,
                 'invoice_id' => $payment->invoice_id,
                 'tx_hash' => $payment->tx_hash,
                 'confirmations' => $payment->confirmations,
+                'confirmed_at' => $payment->confirmed_at ? $payment->confirmed_at->toIso8601String() : null,
             ]);
 
-
         } catch (\Exception $e) {
-
             Log::critical("CRITICAL: Failed to record blockchain payment in database.", [
                 'invoice_id' => $event->invoiceId,
                 'tx_hash' => $event->txHash,
                 'error' => $e->getMessage(),
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
             ]);
 
             throw $e;
-
         }
-
     }
 }
