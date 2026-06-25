@@ -10,6 +10,7 @@ use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyFacto
 use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
+use App\Modules\Invoices\Application\Services\Blockchain\UsdtTrc20BlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceHistoryServiceImplementation;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceServiceImplementation;
 use App\Modules\Invoices\Application\Services\Implementations\PaymentUriGeneratorServiceImplementation;
@@ -54,6 +55,11 @@ class InvoicesServiceProvider extends ServiceProvider
         $this->app->bind(
             BitcoinScannerInterface::class,
             MempoolBitcoinClient::class,
+        );
+
+        $this->app->bind(
+            BitcoinScannerInterface::class,
+            UsdtTrc20BlockchainStrategy::class,
         );
 
 

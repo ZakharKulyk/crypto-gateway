@@ -54,4 +54,10 @@ return [
         'BTC_large' => env('CONFIRMATIONS_BTC_LARGE', 3),
         'BTC_threshold_usd' => env('CONFIRMATIONS_BTC_THRESHOLD_USD', 100.0),
         'ETH' => env('CONFIRMATIONS_ETH', 12),
-    ]];
+    ],
+
+    'tron' => [
+        'network' => env('TRON_NETWORK', 'nile'),
+        'api_key' => env('TRON_API_KEY'),
+    ]
+];
