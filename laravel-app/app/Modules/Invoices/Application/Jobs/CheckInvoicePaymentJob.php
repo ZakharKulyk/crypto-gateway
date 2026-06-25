@@ -60,7 +60,8 @@ class CheckInvoicePaymentJob implements ShouldQueue
             'BTC' => (float)$invoice->amount_usd >= (float)config('services.confirmations.BTC_threshold_usd', 100)
                 ? (int)config('services.confirmations.BTC_large', 3)
                 : (int)config('services.confirmations.BTC_small', 1),
-            default => 1
+            default => 1,
+            'USDT' => (int)config('services.confirmations.USDT', 19),
         };
 
         foreach ($incomingPayments as $paymentData) {

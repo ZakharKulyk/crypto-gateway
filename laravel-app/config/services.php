@@ -54,4 +54,20 @@ return [
         'BTC_large' => env('CONFIRMATIONS_BTC_LARGE', 3),
         'BTC_threshold_usd' => env('CONFIRMATIONS_BTC_THRESHOLD_USD', 100.0),
         'ETH' => env('CONFIRMATIONS_ETH', 12),
-    ]];
+        'USDT' => env('CONFIRMATIONS_USDT', 19),
+    ],
+
+    'tron' => [
+        'network' => env('TRON_NETWORK', 'nile'),
+        'api_key' => env('TRON_API_KEY'),
+        'usdt_contract' => env(
+            'TRON_USDT_CONTRACT_ADDRESS',
+            // Default = Nile testnet USDT TRC-20 contract.
+            // Mainnet:  TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t
+            // Shasta:   TDZDd58a44n5Bvg7pfpcdWhZpv7XSt9PsU
+            // Nile:     TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf
+            'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf'
+        ),
+
+    ]
+];

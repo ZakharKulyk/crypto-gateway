@@ -11,7 +11,7 @@ return [
             'address' => env('GATEWAY_BTC_ADDRESS', 'tb1qsqjm7mn4pg2lmkyrrlx8h3wkpk5hcv4jpmxnep'),
         ],
         'USDT' => [
-            'address' => env('GATEWAY_TRON_ADDRESS', ''),
+            'address' => env('GATEWAY_TRON_ADDRESS', 'TWY8SWt8WGF841SbrvcwNpq7mPdAH4dZwF'),
         ],
     ],
 ];

@@ -11,18 +11,7 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
-/**
- * Esplora-compatible Bitcoin scanner client.
- *
- * NOTE: despite the class name (kept for backwards compatibility with the
- * existing DI bindings / interface), this now talks to mempool.space rather
- * than blockstream.info. Blockstream does not currently expose a public
- * testnet4 endpoint (confirmed 404 on https://blockstream.info/testnet4/api),
- * whereas mempool.space does, and both expose the same Esplora-style REST
- * API shape (vout[].scriptpubkey_address, status.confirmed, status.block_height, etc).
- *
- * If you rename this class later, just keep the interface contract intact.
- */
+
 class MempoolBitcoinClient implements BitcoinScannerInterface
 {
     private string $baseUrl;
