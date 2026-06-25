@@ -49,4 +49,9 @@ return [
     'blockstream' => [
         'network' => env('BITCOIN_NETWORK', 'testnet4'),
     ],
-];
+    'confirmations' => [
+        'BTC_small' => env('CONFIRMATIONS_BTC_SMALL', 1),
+        'BTC_large' => env('CONFIRMATIONS_BTC_LARGE', 3),
+        'BTC_threshold_usd' => env('CONFIRMATIONS_BTC_THRESHOLD_USD', 100.0),
+        'ETH' => env('CONFIRMATIONS_ETH', 12),
+    ]];

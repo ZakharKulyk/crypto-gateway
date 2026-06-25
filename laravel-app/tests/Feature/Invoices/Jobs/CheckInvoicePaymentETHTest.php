@@ -12,18 +12,16 @@ use App\Modules\Invoices\Domain\Enums\InvoiceStatus;
 use App\Modules\Invoices\Domain\Events\BlockchainPaymentDetected;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Merchants\Domain\Models\Merchant;
-use Database\Factories\MerchantFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Laravel\Sanctum\Sanctum;
 use Mockery;
 use Tests\TestCase;
 
-class CheckInvoicePaymentJobTest extends TestCase
+class CheckInvoicePaymentETHTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_transitions_invoice_to_settled_when_confirmations_are_enough(): void
+    public function test_transitions_invoice_to_settled_when_confirmations_are_enough(): void
     {
         Event::fake([BlockchainPaymentDetected::class]);
 
@@ -50,7 +48,7 @@ class CheckInvoicePaymentJobTest extends TestCase
                     'from_address' => '0xClientAddress',
                     'to_address' => '0xGatewayEthAddress',
                     'amount_received' => 0.10000000,
-                    'confirmations' => 12, // exactly enough confirmations to settle the invoice for eth
+                    'confirmations' => 12,
                 ]
             ]);
 
@@ -88,7 +86,7 @@ class CheckInvoicePaymentJobTest extends TestCase
         ]);
 
         $factoryMock = Mockery::mock(BlockchainStrategyFactory::class);
-        $factoryMock->shouldNotReceive('make'); // strategy should not be called since invoice is already expired
+        $factoryMock->shouldNotReceive('make');
 
         $job = new CheckInvoicePaymentJob($invoice->id);
         $job->handle($factoryMock);

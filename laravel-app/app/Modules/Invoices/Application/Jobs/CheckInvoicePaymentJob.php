@@ -55,6 +55,14 @@ class CheckInvoicePaymentJob implements ShouldQueue
         $strategy = $strategyFactory->make($invoice->currency);
         $incomingPayments = $strategy->fetchIncomingPayments($invoice);
 
+        $requiredConfirmations = match (strtoupper($invoice->currency)) {
+            'ETH' => (int)config('services.confirmations.ETH', 12),
+            'BTC' => (float)$invoice->amount_usd >= (float)config('services.confirmations.BTC_threshold_usd', 100)
+                ? (int)config('services.confirmations.BTC_large', 3)
+                : (int)config('services.confirmations.BTC_small', 1),
+            default => 1
+        };
+
         foreach ($incomingPayments as $paymentData) {
             event(new BlockchainPaymentDetected(
                 invoiceId: $invoice->id,
@@ -63,12 +71,15 @@ class CheckInvoicePaymentJob implements ShouldQueue
                 toAddress: $paymentData['to_address'],
                 amountReceived: $paymentData['amount_received'],
                 confirmations: $paymentData['confirmations'],
-                currency: $invoice->currency
+                currency: $invoice->currency,
+                requiredConfirmations: $requiredConfirmations,
             ));
 
             if ($invoice->status === InvoiceStatus::PENDING) {
                 $oldStatus = $invoice->status->value;
                 $invoice->transitionTo(InvoiceStatus::CONFIRMING);
+
+                $invoice->status = InvoiceStatus::CONFIRMING;
 
                 event(new InvoiceStatusChanged(
                     invoiceId: (string)$invoice->id,
@@ -81,12 +92,13 @@ class CheckInvoicePaymentJob implements ShouldQueue
                     merchantId: $invoice->merchant_id,
                 ));
             }
-
-            if ($paymentData['confirmations'] >= 12 && $invoice->status === InvoiceStatus::CONFIRMING) {
+            if ($paymentData['confirmations'] >= $requiredConfirmations && $invoice->status === InvoiceStatus::CONFIRMING) {
                 $oldStatus = $invoice->status->value;
 
                 $invoice->transitionTo(InvoiceStatus::CONFIRMED);
                 $invoice->transitionTo(InvoiceStatus::SETTLED);
+
+                $invoice->status = InvoiceStatus::SETTLED;
 
                 event(new InvoiceStatusChanged(
                     invoiceId: (string)$invoice->id,
@@ -98,7 +110,6 @@ class CheckInvoicePaymentJob implements ShouldQueue
                     txHash: $paymentData['tx_hash'],
                     merchantId: $invoice->merchant_id,
                 ));
-
             }
         }
     }

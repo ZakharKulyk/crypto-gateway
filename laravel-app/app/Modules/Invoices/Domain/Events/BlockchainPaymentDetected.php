@@ -17,9 +17,11 @@ class BlockchainPaymentDetected
         public string $txHash,
         public string $fromAddress,
         public string $toAddress,
-        public float $amountReceived,
-        public int $confirmations,
-        public string $currency
-    ) {
+        public float  $amountReceived,
+        public int    $confirmations,
+        public string $currency,
+        public int    $requiredConfirmations,
+    )
+    {
     }
 }
