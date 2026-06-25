@@ -10,6 +10,7 @@ use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyFacto
 use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
+use App\Modules\Invoices\Application\Services\Blockchain\TronScannerInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\UsdtTrc20BlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceHistoryServiceImplementation;
 use App\Modules\Invoices\Application\Services\Implementations\InvoiceServiceImplementation;
@@ -21,6 +22,7 @@ use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Domain\Policies\InvoicePolicy;
 use App\Modules\Invoices\Infrastructure\Clients\MempoolBitcoinClient;
 use App\Modules\Invoices\Infrastructure\Clients\EtherscanClient;
+use App\Modules\Invoices\Infrastructure\Clients\TronGridUsdtClient;
 use App\Modules\Invoices\Infrastructure\Console\DispatchInvoiceScannerCommand;
 use App\Modules\Invoices\Infrastructure\Console\ExpireInvoiceCommand;
 use Illuminate\Console\Scheduling\Schedule;
@@ -58,18 +60,26 @@ class InvoicesServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
-            BitcoinScannerInterface::class,
-            UsdtTrc20BlockchainStrategy::class,
+            TronScannerInterface::class,
+            TronGridUsdtClient::class::class,
         );
 
 
         $this->app->singleton(EthereumBlockchainStrategy::class);
         $this->app->singleton(BitcoinBlockchainStrategy::class);
+        $this->app->singleton(UsdtTrc20BlockchainStrategy::class, function ($app) {
+            return new UsdtTrc20BlockchainStrategy(
+                tronScanner: $app->make(TronScannerInterface::class),
+                usdtContractAddress: config('services.tron.usdt_contract'),
+            );
+        });
+
 
         $this->app->singleton(BlockchainStrategyFactory::class, function ($app) {
             return new BlockchainStrategyFactory(
                 $app->make(EthereumBlockchainStrategy::class),
-                $app->make(BitcoinBlockchainStrategy::class)
+                $app->make(BitcoinBlockchainStrategy::class),
+                $app->make(UsdtTrc20BlockchainStrategy::class)
             );
         });
     }

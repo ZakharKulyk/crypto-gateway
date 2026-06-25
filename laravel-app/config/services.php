@@ -59,5 +59,14 @@ return [
     'tron' => [
         'network' => env('TRON_NETWORK', 'nile'),
         'api_key' => env('TRON_API_KEY'),
+        'usdt_contract' => env(
+            'TRON_USDT_CONTRACT_ADDRESS',
+            // Default = Nile testnet USDT TRC-20 contract.
+            // Mainnet:  TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t
+            // Shasta:   TDZDd58a44n5Bvg7pfpcdWhZpv7XSt9PsU
+            // Nile:     TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf
+            'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf'
+        ),
+
     ]
 ];
