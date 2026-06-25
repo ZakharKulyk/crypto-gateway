@@ -13,9 +13,10 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
     private const USDT_DECIMALS = 6;
     private const USDT_UNITS_PER_TOKEN = 10 ** self::USDT_DECIMALS;
 
+
     private const TOLERANCE_FRACTION = 0.001;
 
-    private const MIN_TOLERANCE_UNITS = 100;
+    private const MIN_TOLERANCE_UNITS = 100; // 0.0001 USDT
 
     public function __construct(
         private TronScannerInterface $tronScanner,
@@ -92,10 +93,34 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
                     continue;
                 }
 
-                $txBlockHeight = $this->extractBlockHeight($transfer);
+                $txInfo = $this->tronScanner->getTransactionInfo($txHash);
+
+                if ($txInfo === null) {
+                    Log::info('USDT payment matched but tx info not yet available', [
+                        'invoice_id' => $invoice->id,
+                        'tx_hash' => $txHash,
+                    ]);
+
+                    $matchedPayments[] = [
+                        'tx_hash' => $txHash,
+                        'from_address' => $transfer['from'] ?? 'tron_network_unknown_sender',
+                        'to_address' => $invoice->wallet_address,
+                        'amount_received' => $this->unitsToUsdt($receivedUnits),
+                        'confirmations' => 0,
+                    ];
+                    continue;
+                }
+
+                if (!$txInfo['success']) {
+                    Log::warning('USDT transfer transaction reverted, ignoring', [
+                        'invoice_id' => $invoice->id,
+                        'tx_hash' => $txHash,
+                    ]);
+                    continue;
+                }
+
                 $confirmations = $this->calculateConfirmations(
-                    confirmed: (bool) ($transfer['confirmed'] ?? false),
-                    txBlockHeight: $txBlockHeight,
+                    txBlockHeight: $txInfo['block_number'],
                     currentBlock: $currentBlock,
                 );
 
@@ -103,6 +128,8 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
                     'invoice_id' => $invoice->id,
                     'tx_hash' => $txHash,
                     'received_units' => $receivedUnits,
+                    'block_number' => $txInfo['block_number'],
+                    'current_block' => $currentBlock,
                     'confirmations' => $confirmations,
                 ]);
 
@@ -165,16 +192,9 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
         return (int) $raw;
     }
 
-    private function extractBlockHeight(array $transfer): int
+    private function calculateConfirmations(int $txBlockHeight, int $currentBlock): int
     {
-        $block = $transfer['block'] ?? 0;
-
-        return is_int($block) ? $block : (int) $block;
-    }
-
-    private function calculateConfirmations(bool $confirmed, int $txBlockHeight, int $currentBlock): int
-    {
-        if (!$confirmed || $txBlockHeight <= 0) {
+        if ($txBlockHeight <= 0) {
             return 0;
         }
 

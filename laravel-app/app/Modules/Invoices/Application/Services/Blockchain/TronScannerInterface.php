@@ -14,6 +14,10 @@ interface TronScannerInterface
      */
     public function getIncomingTrc20Transfers(string $address, string $contractAddress): array;
 
+
+    public function getTransactionInfo(string $transactionId): ?array;
+
+
     /**
      * get current block number
      * @return int

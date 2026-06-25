@@ -80,6 +80,34 @@ class TronGridUsdtClient implements TronScannerInterface
         return $payload['data'];
     }
 
+    public function getTransactionInfo(string $transactionId): ?array
+    {
+        $response = $this->httpClient()
+            ->post("{$this->baseUrl}/wallet/gettransactioninfobyid", [
+                'value' => $transactionId,
+            ]);
+
+        if ($response->failed()) {
+            Log::warning('TronGrid gettransactioninfobyid failed', [
+                'transaction_id' => $transactionId,
+                'status' => $response->status(),
+            ]);
+
+            return null;
+        }
+
+        $payload = $response->json();
+
+        if (!is_array($payload) || !isset($payload['blockNumber'])) {
+            return null;
+        }
+
+        return [
+            'block_number' => (int) $payload['blockNumber'],
+            'success' => ($payload['receipt']['result'] ?? null) === 'SUCCESS',
+        ];
+    }
+
     public function getCurrentBlockNumber(): int
     {
         try {

@@ -61,7 +61,7 @@ class InvoicesServiceProvider extends ServiceProvider
 
         $this->app->bind(
             TronScannerInterface::class,
-            TronGridUsdtClient::class::class,
+            TronGridUsdtClient::class,
         );
 
 
