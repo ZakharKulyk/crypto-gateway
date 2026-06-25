@@ -18,7 +18,7 @@ use App\Modules\Invoices\Application\Services\InvoiceService;
 use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Invoices\Domain\Models\Invoice;
 use App\Modules\Invoices\Domain\Policies\InvoicePolicy;
-use App\Modules\Invoices\Infrastructure\Clients\BlockstreamBitcoinClient;
+use App\Modules\Invoices\Infrastructure\Clients\MempoolBitcoinClient;
 use App\Modules\Invoices\Infrastructure\Clients\EtherscanClient;
 use App\Modules\Invoices\Infrastructure\Console\DispatchInvoiceScannerCommand;
 use App\Modules\Invoices\Infrastructure\Console\ExpireInvoiceCommand;
@@ -53,7 +53,7 @@ class InvoicesServiceProvider extends ServiceProvider
 
         $this->app->bind(
             BitcoinScannerInterface::class,
-            BlockstreamBitcoinClient::class,
+            MempoolBitcoinClient::class,
         );
 
 
