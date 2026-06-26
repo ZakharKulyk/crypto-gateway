@@ -12,18 +12,8 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
 {
     private const SATOSHIS_PER_BTC = 100_000_000;
 
-    /** Relative tolerance: 0.1% of the expected amount. */
     private const TOLERANCE_FRACTION = 0.001;
 
-    /**
-     * Absolute floor for tolerance, in satoshis.
-     *
-     * Why this exists: for small invoices (e.g. 32_403 sats), 0.1% of the
-     * expected amount rounds down to 0 satoshis, which would require an
-     * exact bit-for-bit match. Real-world invoices often go through a
-     * fiat -> crypto rate conversion with its own rounding, so we allow a
-     * small fixed floor on top of the relative tolerance.
-     */
     private const MIN_TOLERANCE_SATOSHIS = 3;
 
     public function __construct(private BitcoinScannerInterface $bitcoinScanner) {}
@@ -107,10 +97,6 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
         }
     }
 
-    /**
-     * Sums all vout values paid to the given address within a single tx.
-     * Returns null if no output pays the address at all (tx is irrelevant).
-     */
     private function sumOutputsToAddress(array $tx, string $normalizedAddress): ?int
     {
         $total = null;
@@ -142,11 +128,6 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
         return max(0, $currentBlock - $blockHeight + 1);
     }
 
-    /**
-     * Bech32 (bc1/tb1) addresses are technically case-sensitive per BIP-173,
-     * but we normalize defensively in case of inconsistent storage/casing
-     * upstream (DB, wallet libs, user input, etc).
-     */
     private function normalizeAddress(string $address): string
     {
         return strtolower(trim($address));

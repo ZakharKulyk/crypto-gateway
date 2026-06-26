@@ -5,9 +5,17 @@ declare(strict_types=1);
 namespace App\Modules\Invoices\Application\Services\Blockchain;
 
 use App\Modules\Invoices\Domain\Models\Invoice;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 {
+    private const WEI_PER_ETH = '1000000000000000000';
+
+    private const TOLERANCE_FRACTION = 0.001;
+
+    private const MIN_TOLERANCE_WEI = '1000000000000';
+
     public function __construct(
         private EthereumScannerInterface $ethereumScanner
     ) {
@@ -15,37 +23,153 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 
     public function fetchIncomingPayments(Invoice $invoice): array
     {
-        //getting current transaction and current block number
-        $transactions = $this->ethereumScanner->getIncomingTransactions($invoice->wallet_address);
-        $currentBlock = $this->ethereumScanner->getCurrentBlockNumber();
+        try {
+            $transactions = $this->ethereumScanner->getIncomingTransactions($invoice->wallet_address);
 
-        $matchedPayments = [];
+            Log::info('EthereumBlockchainStrategy: fetched transactions', [
+                'invoice_id' => $invoice->id,
+                'address' => $invoice->wallet_address,
+                'tx_count' => count($transactions),
+            ]);
 
-        foreach ($transactions as $tx) {
-            // convert from wei into eth
-            $txValueEth = (float)$tx['value'] / 1e18;
-
-            // threshold is +-0.1%
-            $expectedAmount = (float)$invoice->amount_crypto;
-            $delta = abs($txValueEth - $expectedAmount);
-            $maxAllowedDelta = $expectedAmount * 0.001;
-
-            if ($delta > $maxAllowedDelta) {
-                continue; // Skip transactions that don't match the expected amount within the threshold
+            if (empty($transactions)) {
+                return [];
             }
 
-            // calculate confirmations
-            $confirmations = $currentBlock - (int)$tx['blockNumber'];
+            $currentBlock = $this->ethereumScanner->getCurrentBlockNumber();
 
-            $matchedPayments[] = [
-                'tx_hash' => $tx['hash'],
-                'from_address' => $tx['from'],
-                'to_address' => $tx['to'],
-                'amount_received' => $txValueEth,
-                'confirmations' => max(0, $confirmations),
-            ];
+            $expectedWei = $this->ethToWei($invoice->amount_crypto);
+            $toleranceWei = $this->calculateToleranceWei($expectedWei);
+
+            $matchedPayments = [];
+
+            foreach ($transactions as $tx) {
+                $txHash = $tx['hash'] ?? 'unknown';
+
+                $receivedWei = $this->parseWeiValue($tx['value'] ?? null);
+
+                if ($receivedWei === null) {
+                    Log::warning('Ethereum transaction has unparseable value', [
+                        'invoice_id' => $invoice->id,
+                        'tx_hash' => $txHash,
+                        'raw_value' => $tx['value'] ?? null,
+                    ]);
+                    continue;
+                }
+
+                $delta = $this->bcAbsDiff($receivedWei, $expectedWei);
+
+                if (bccomp($delta, $toleranceWei) > 0) {
+                    Log::info('Ethereum payment amount mismatch', [
+                        'invoice_id' => $invoice->id,
+                        'tx_hash' => $txHash,
+                        'expected_wei' => $expectedWei,
+                        'received_wei' => $receivedWei,
+                        'tolerance_wei' => $toleranceWei,
+                    ]);
+                    continue;
+                }
+
+                $txBlockNumber = $this->parseBlockNumber($tx['blockNumber'] ?? null);
+
+                if ($txBlockNumber === null) {
+                    Log::info('Ethereum payment matched but still pending (no block yet)', [
+                        'invoice_id' => $invoice->id,
+                        'tx_hash' => $txHash,
+                    ]);
+
+                    $matchedPayments[] = [
+                        'tx_hash' => $txHash,
+                        'from_address' => $tx['from'] ?? 'unknown',
+                        'to_address' => $tx['to'] ?? $invoice->wallet_address,
+                        'amount_received' => $this->weiToEth($receivedWei),
+                        'confirmations' => 0,
+                    ];
+                    continue;
+                }
+
+                $confirmations = max(0, $currentBlock - $txBlockNumber + 1);
+
+                Log::info('Ethereum payment matched', [
+                    'invoice_id' => $invoice->id,
+                    'tx_hash' => $txHash,
+                    'received_wei' => $receivedWei,
+                    'block_number' => $txBlockNumber,
+                    'current_block' => $currentBlock,
+                    'confirmations' => $confirmations,
+                ]);
+
+                $matchedPayments[] = [
+                    'tx_hash' => $txHash,
+                    'from_address' => $tx['from'] ?? 'unknown',
+                    'to_address' => $tx['to'] ?? $invoice->wallet_address,
+                    'amount_received' => $this->weiToEth($receivedWei),
+                    'confirmations' => $confirmations,
+                ];
+            }
+
+            return $matchedPayments;
+        } catch (Throwable $e) {
+            Log::error('EthereumBlockchainStrategy failed', [
+                'invoice_id' => $invoice->id ?? null,
+                'message' => $e->getMessage(),
+                'exception' => get_class($e),
+            ]);
+            return [];
+        }
+    }
+
+    private function parseWeiValue(mixed $raw): ?string
+    {
+        if (!is_string($raw) && !is_int($raw)) {
+            return null;
         }
 
-        return $matchedPayments;
+        $raw = (string) $raw;
+
+        if (!ctype_digit($raw)) {
+            return null;
+        }
+
+        return $raw;
+    }
+
+    private function parseBlockNumber(mixed $raw): ?int
+    {
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        if (!is_string($raw) && !is_int($raw)) {
+            return null;
+        }
+
+        return (int) $raw;
+    }
+
+    private function calculateToleranceWei(string $expectedWei): string
+    {
+        $relativeTolerance = bcdiv($expectedWei, '1000', 0);
+
+        return bccomp($relativeTolerance, self::MIN_TOLERANCE_WEI) > 0
+            ? $relativeTolerance
+            : self::MIN_TOLERANCE_WEI;
+    }
+
+    private function bcAbsDiff(string $a, string $b): string
+    {
+        $diff = bcsub($a, $b);
+
+        return bccomp($diff, '0') < 0 ? bcsub('0', $diff) : $diff;
+    }
+
+    private function ethToWei(string $eth): string
+    {
+        return bcmul($eth, self::WEI_PER_ETH, 0);
+    }
+
+    private function weiToEth(string $wei): float
+    {
+        return (float) bcdiv($wei, self::WEI_PER_ETH, 18);
     }
 }

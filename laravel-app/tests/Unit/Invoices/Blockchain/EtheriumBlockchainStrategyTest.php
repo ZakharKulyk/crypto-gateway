@@ -60,6 +60,6 @@ class EtheriumBlockchainStrategyTest extends TestCase
         $this->assertCount(1, $results);
         $this->assertEquals('0xValidTx', $results[0]['tx_hash']);
         $this->assertEquals(1.0005, $results[0]['amount_received']);
-        $this->assertEquals(10, $results[0]['confirmations']);
+        $this->assertEquals(11, $results[0]['confirmations']);
     }
 }
