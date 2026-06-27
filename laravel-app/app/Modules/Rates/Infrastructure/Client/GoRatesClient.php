@@ -163,9 +163,12 @@ class GoRatesClient implements RatesProvider
     private function cacheRates(RatesResponse $rates): void
     {
         try {
-            Cache::put(self::CACHE_KEY, $rates->toArray(), self::CACHE_TTL);
+            $data = $rates->toArray();
+            Log::info('Storing cache', ['key' => self::CACHE_KEY, 'data' => $data]);
+            Cache::put(self::CACHE_KEY, $data, self::CACHE_TTL);
+            Log::info('Cache stored successfully');
         } catch (Throwable $e) {
-            Log::warning('GoRatesClient: failed to cache rates', ['error' => $e->getMessage()]);
+            Log::warning('Failed to cache rates', ['error' => $e->getMessage()]);
         }
     }
 

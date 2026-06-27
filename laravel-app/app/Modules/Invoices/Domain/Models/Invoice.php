@@ -49,6 +49,7 @@ class Invoice extends Model
         'rate_source',
         'wallet_address',
         'wallet_id',
+        'payment_uri',
         'status',
         'order_id',
         'description',
@@ -206,7 +207,5 @@ class Invoice extends Model
     {
         return InvoiceFactory::new();
     }
-
-
 
 }

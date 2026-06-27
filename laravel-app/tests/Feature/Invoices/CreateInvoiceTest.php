@@ -79,16 +79,16 @@ class CreateInvoiceTest extends TestCase
             'data' =>
                 [
                     'id' => $response->json('data.id'),
-                    'merchant_id' => $merchant->id,
-                    'amount_usd' => 100.00,
-                    'amount_crypto' => 100.00000000,
+                    'merchant_id' => (string)$merchant->id,
+                    'amount_usd' => 100.0,
+                    'amount_crypto' => 100.0,
                     'currency' => 'USDT',
-                    'rate_at_creation' => 1.00000000,
+                    'rate_at_creation' => 1.0,
                     'rate_source' => 'binance',
                     'wallet_address' => 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
                     'status' => 'pending',
                 ],
-            'payment_uri' => 'tron:TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t?amount=100.00000000&token=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'
+            'payment_uri' => 'tron:TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t?amount=100.00000000&token=TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf'
         ]);
     }
 

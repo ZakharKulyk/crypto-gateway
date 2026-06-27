@@ -20,7 +20,8 @@ class InvoiceServiceImplementation implements InvoiceService
         private RatesProvider              $ratesProvider,
         private PaymentUriGeneratorService $paymentUriGeneratorService,
         private WalletService              $walletService,
-    ) {
+    )
+    {
     }
 
 
@@ -65,7 +66,9 @@ class InvoiceServiceImplementation implements InvoiceService
 
             $paymentUri = $this->paymentUriGeneratorService->generate($invoice->currency, $walletAddress, $cryptoAmount);
 
-            $invoice->setAttribute('payment_uri', $paymentUri);
+            $invoice->payment_uri = $paymentUri;
+
+            $invoice->save();
 
             return $invoice;
         });

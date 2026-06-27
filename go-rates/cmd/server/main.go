@@ -12,6 +12,8 @@ import (
 	"ratesService/internal/service"
 	"syscall"
 	"time"
+
+	"github.com/redis/go-redis/v9"
 )
 
 func main() {
@@ -20,14 +22,30 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	ratesRepo := repository.NewMemoryRatesRepository()
+	redisHost := getEnv("REDIS_HOST", "localhost")
+	redisPort := getEnv("REDIS_PORT", "6379")
+
+	redisClient := redis.NewClient(&redis.Options{
+		Addr: redisHost + ":" + redisPort,
+	})
+
+	pingCtx, cancelPing := context.WithTimeout(ctx, 5*time.Second)
+	if err := redisClient.Ping(pingCtx).Err(); err != nil {
+		cancelPing()
+		log.Fatalf("Failed to connect to Redis at %s:%s: %v", redisHost, redisPort, err)
+	}
+	cancelPing()
+	log.Printf("Connected to Redis at %s:%s", redisHost, redisPort)
+
+	ratesRepo := repository.NewRedisRatesRepository(redisClient)
 
 	binanceProd := provider.NewBinanceProvider()
 	geckoProd := provider.NewCoinGeckoProvider()
 
 	ratesService := service.NewRatesService(ratesRepo, binanceProd, geckoProd)
 
-	go ratesService.StartUpdater(ctx, 15*time.Second)
+	const updateInterval = 30 * time.Second
+	go ratesService.StartUpdater(ctx, updateInterval)
 
 	http.HandleFunc("/api/v1/rates", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -39,9 +57,15 @@ func main() {
 			return
 		}
 
-		if response.BTC.USD == 0 {
+		if !response.HasAllRates() {
 			w.WriteHeader(http.StatusServiceUnavailable)
-			_, _ = w.Write([]byte(`{"message": "Rates are seating up, try again in a few seconds"}`))
+			_, _ = w.Write([]byte(`{"message": "Rates are warming up, try again in a few seconds"}`))
+			return
+		}
+
+		if !response.IsFresh(time.Now()) {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"message": "Rates are stale, the background updater may be down"}`))
 			return
 		}
 
@@ -49,7 +73,7 @@ func main() {
 		_ = json.NewEncoder(w).Encode(response)
 	})
 
-	port := "8080"
+	port := getEnv("PORT", "8080")
 	server := &http.Server{Addr: ":" + port}
 
 	go func() {
@@ -68,5 +92,16 @@ func main() {
 		log.Fatalf("Server forced to shutdown: %v", err)
 	}
 
+	if err := redisClient.Close(); err != nil {
+		log.Printf("Error closing Redis client: %v", err)
+	}
+
 	log.Println("go-rates service stopped completely.")
+}
+
+func getEnv(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
 }

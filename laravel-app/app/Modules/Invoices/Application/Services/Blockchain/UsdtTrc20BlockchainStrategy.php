@@ -14,7 +14,7 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
     private const USDT_UNITS_PER_TOKEN = 10 ** self::USDT_DECIMALS;
 
 
-    private const TOLERANCE_FRACTION = 0.001;
+    private const TOLERANCE_FRACTION = 0.1;
 
     private const MIN_TOLERANCE_UNITS = 100; // 0.0001 USDT
 
