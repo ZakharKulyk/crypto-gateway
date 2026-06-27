@@ -18,7 +18,8 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 
     public function __construct(
         private EthereumScannerInterface $ethereumScanner
-    ) {
+    )
+    {
     }
 
     public function fetchIncomingPayments(Invoice $invoice): array
@@ -41,10 +42,18 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
             $expectedWei = $this->ethToWei($invoice->amount_crypto);
             $toleranceWei = $this->calculateToleranceWei($expectedWei);
 
+            $normalizedAddress = $this->normalizeAddress($invoice->wallet_address);
+
+
             $matchedPayments = [];
 
             foreach ($transactions as $tx) {
                 $txHash = $tx['hash'] ?? 'unknown';
+
+                if (!$this->isIncomingToAddress($tx, $normalizedAddress)) {
+                    continue;
+                }
+
 
                 $receivedWei = $this->parseWeiValue($tx['value'] ?? null);
 
@@ -125,7 +134,7 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
             return null;
         }
 
-        $raw = (string) $raw;
+        $raw = (string)$raw;
 
         if (!ctype_digit($raw)) {
             return null;
@@ -144,7 +153,23 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
             return null;
         }
 
-        return (int) $raw;
+        return (int)$raw;
+    }
+
+    private function isIncomingToAddress(array $tx, string $normalizedAddress): bool
+    {
+        $to = $tx['to'] ?? null;
+
+        if (!is_string($to) || $to === '') {
+            return false;
+        }
+
+        return $this->normalizeAddress($to) === $normalizedAddress;
+    }
+
+    private function normalizeAddress(string $address): string
+    {
+        return strtolower(trim($address));
     }
 
     private function calculateToleranceWei(string $expectedWei): string
@@ -170,6 +195,6 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 
     private function weiToEth(string $wei): float
     {
-        return (float) bcdiv($wei, self::WEI_PER_ETH, 18);
+        return (float)bcdiv($wei, self::WEI_PER_ETH, 18);
     }
 }
