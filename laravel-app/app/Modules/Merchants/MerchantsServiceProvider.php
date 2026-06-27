@@ -11,6 +11,7 @@ use App\Modules\Merchants\Application\Listeners\SendInvoiceStatusChangedNotifica
 use App\Modules\Merchants\Application\Notification\InvoiceStatusChangedNotification;
 use App\Modules\Merchants\Application\Service\Implementations\MerchantAuthServiceImplementation;
 use App\Modules\Merchants\Application\Service\MerchantAuthService;
+use App\Modules\Merchants\Infrastructure\Console\ActivateMerchantCommand;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,13 @@ class MerchantsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                ActivateMerchantCommand::class,
+            ]);
+        }
+
         Event::listen(
             InvoiceCreated::class,
             SendInvoiceCreatedNotification::class,
