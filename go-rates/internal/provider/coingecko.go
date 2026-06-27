@@ -38,6 +38,10 @@ func (c *CoinGeckoProvider) GetRates(ctx context.Context, symbols []string) (Rat
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("coingecko bad status: %d", resp.StatusCode)
+	}
+
 	var data CoinGeckoResponse
 	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
 		return nil, err
