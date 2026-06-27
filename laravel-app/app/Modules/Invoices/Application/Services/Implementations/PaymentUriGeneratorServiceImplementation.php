@@ -78,7 +78,14 @@ class PaymentUriGeneratorServiceImplementation implements PaymentUriGeneratorSer
      */
     private function handleUsdtTrc20(string $address, string $amount): string
     {
-        $usdtTronContract = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+        $usdtTronContract = config('services.tron.usdt_contract');
+
+        if (!$usdtTronContract) {
+            throw new InvalidArgumentException(
+                'services.tron.usdt_contract is not configured; cannot generate a USDT TRC-20 payment URI.'
+            );
+        }
+
         return "tron:{$address}?amount={$amount}&token={$usdtTronContract}";
     }
 

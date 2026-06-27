@@ -14,6 +14,8 @@ class WalletServiceImplementation implements WalletService
     {
         return Wallet::query()
             ->where('currency', $currency)
+            ->where('is_active', true)
+            ->orderBy('id')
             ->value('address') ?? throw WalletNotFoundException::forCurrency($currency);
     }
 
@@ -21,8 +23,8 @@ class WalletServiceImplementation implements WalletService
     {
         return Wallet::query()
             ->where('currency', $currency)
+            ->where('is_active', true)
+            ->orderBy('id')
             ->value('id') ?? throw WalletNotFoundException::forCurrency($currency);
-
-
     }
 }

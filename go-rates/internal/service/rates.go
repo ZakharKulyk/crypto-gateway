@@ -72,23 +72,25 @@ func (s *RatesService) fetchAndStore(ctx context.Context) {
 
 	now := time.Now()
 	finalResponse := model.RatesResponse{
-		Meta: model.MetaInfo{FetchedAt: now, Stale: false},
+		Meta: model.MetaInfo{FetchedAt: now},
 	}
 
-	//BTC
 	if bErr == nil && binanceRates["BTC"] > 0 {
 		finalResponse.BTC = model.CurrencyInfo{USD: binanceRates["BTC"], Source: "binance", UpdatedAt: now}
 	} else if gErr == nil && geckoRates["BTC"] > 0 {
 		log.Println("Binance failed for BTC, fallback to CoinGecko")
 		finalResponse.BTC = model.CurrencyInfo{USD: geckoRates["BTC"], Source: "coingecko", UpdatedAt: now}
+	} else {
+		log.Println("Both Binance and CoinGecko failed for BTC; rate unavailable this cycle")
 	}
 
-	//ETH
 	if bErr == nil && binanceRates["ETH"] > 0 {
 		finalResponse.ETH = model.CurrencyInfo{USD: binanceRates["ETH"], Source: "binance", UpdatedAt: now}
 	} else if gErr == nil && geckoRates["ETH"] > 0 {
 		log.Println("Binance failed for ETH, fallback to CoinGecko")
 		finalResponse.ETH = model.CurrencyInfo{USD: geckoRates["ETH"], Source: "coingecko", UpdatedAt: now}
+	} else {
+		log.Println("Both Binance and CoinGecko failed for ETH; rate unavailable this cycle")
 	}
 
 	// USDT
@@ -96,6 +98,21 @@ func (s *RatesService) fetchAndStore(ctx context.Context) {
 		finalResponse.USDT = model.CurrencyInfo{USD: geckoRates["USDT"], Source: "coingecko", UpdatedAt: now}
 	} else if bErr == nil && binanceRates["USDT"] > 0 {
 		finalResponse.USDT = model.CurrencyInfo{USD: binanceRates["USDT"], Source: "binance", UpdatedAt: now}
+	} else {
+		log.Println("Both CoinGecko and Binance failed for USDT; rate unavailable this cycle")
+	}
+
+	previous, getErr := s.repo.Get(ctx)
+	if getErr == nil {
+		if finalResponse.BTC.USD == 0 && previous.BTC.USD > 0 {
+			finalResponse.BTC = previous.BTC
+		}
+		if finalResponse.ETH.USD == 0 && previous.ETH.USD > 0 {
+			finalResponse.ETH = previous.ETH
+		}
+		if finalResponse.USDT.USD == 0 && previous.USDT.USD > 0 {
+			finalResponse.USDT = previous.USDT
+		}
 	}
 
 	if err := s.repo.Save(ctx, finalResponse); err != nil {
