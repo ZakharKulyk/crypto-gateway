@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
-
 class MempoolBitcoinClient implements BitcoinScannerInterface
 {
     private string $baseUrl;

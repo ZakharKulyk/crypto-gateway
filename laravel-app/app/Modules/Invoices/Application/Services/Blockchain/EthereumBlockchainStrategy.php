@@ -18,8 +18,7 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 
     public function __construct(
         private EthereumScannerInterface $ethereumScanner
-    )
-    {
+    ) {
     }
 
     public function fetchIncomingPayments(Invoice $invoice): array

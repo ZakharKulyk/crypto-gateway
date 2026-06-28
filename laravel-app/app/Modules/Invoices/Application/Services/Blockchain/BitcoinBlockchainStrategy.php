@@ -16,7 +16,9 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
 
     private const MIN_TOLERANCE_SATOSHIS = 3;
 
-    public function __construct(private BitcoinScannerInterface $bitcoinScanner) {}
+    public function __construct(private BitcoinScannerInterface $bitcoinScanner)
+    {
+    }
 
     public function fetchIncomingPayments(Invoice $invoice): array
     {

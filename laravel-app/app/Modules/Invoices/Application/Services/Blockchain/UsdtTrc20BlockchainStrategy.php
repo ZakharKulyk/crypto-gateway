@@ -21,7 +21,8 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
     public function __construct(
         private TronScannerInterface $tronScanner,
         private string $usdtContractAddress,
-    ) {}
+    ) {
+    }
 
     public function fetchIncomingPayments(Invoice $invoice): array
     {

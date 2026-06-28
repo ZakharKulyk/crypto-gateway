@@ -13,8 +13,7 @@ class BlockchainStrategyFactory
         private EthereumBlockchainStrategy  $ethereumStrategy,
         private BitcoinBlockchainStrategy   $bitcoinStrategy,
         private UsdtTrc20BlockchainStrategy $tronUsdtStrategy
-    )
-    {
+    ) {
     }
 
     public function make(string $currency): BlockchainStrategyInterface
