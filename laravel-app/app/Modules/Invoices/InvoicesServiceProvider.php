@@ -95,12 +95,12 @@ class InvoicesServiceProvider extends ServiceProvider
             $this->app->resolving(Schedule::class, function (Schedule $schedule) {
 
                 $schedule->command('invoices:expire')
-                    ->everyMinute()
+                    ->everyThirtySeconds()
                     ->withoutOverlapping();
 
 
                 $schedule->command('invoices:dispatch-scanners')
-                    ->everyMinute()
+                    ->everyThirtySeconds()
                     ->withoutOverlapping();
             });
         }

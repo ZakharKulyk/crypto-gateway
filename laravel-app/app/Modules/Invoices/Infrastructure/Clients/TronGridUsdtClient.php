@@ -12,20 +12,6 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
-/**
- * TronGrid HTTP API client for reading TRC-20 transfers and chain state.
- *
- * Network selection mirrors BlockstreamBitcoinClient: one config key
- * (`services.tron.network`), one match() that resolves the base URL.
- *
- * Endpoints used:
- * - GET /v1/accounts/{address}/transactions/trc20  (decoded transfer list, supports contract_address filter)
- * - POST /wallet/getnowblock                        (current chain height)
- *
- * Testnet endpoints (Nile, Shasta) do not require an API key. Mainnet
- * benefits from one (TRON-PRO-API-KEY header) for higher rate limits,
- * configured optionally via services.tron.api_key.
- */
 class TronGridUsdtClient implements TronScannerInterface
 {
     private string $baseUrl;

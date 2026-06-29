@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Merchants\Application\Dto;
+namespace App\Modules\Merchants\Application\Dto\Auth;
 
 use App\Modules\Merchants\Domain\Models\Merchant;
 

@@ -12,8 +12,6 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
 {
     private const WEI_PER_ETH = '1000000000000000000';
 
-    private const TOLERANCE_FRACTION = 0.001;
-
     private const MIN_TOLERANCE_WEI = '1000000000000';
 
     public function __construct(

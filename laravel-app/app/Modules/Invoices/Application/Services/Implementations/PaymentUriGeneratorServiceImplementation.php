@@ -29,7 +29,7 @@ class PaymentUriGeneratorServiceImplementation implements PaymentUriGeneratorSer
         return match ($currency) {
             'BTC' => "bitcoin:{$address}?amount={$amountString}",
 
-            // standart for EIP-681 для Ethereum Sepolia
+            // standart for EIP-681 for Ethereum Sepolia
             'ETH' => $this->handleEthereum($address, $amountString),
 
             //distinct USDT (EVM MetaMask or TRON)
