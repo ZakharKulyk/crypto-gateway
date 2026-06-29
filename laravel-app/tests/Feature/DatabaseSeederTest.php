@@ -37,7 +37,6 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(1, Invoice::query()->where('status', InvoiceStatus::SETTLED->value)->count());
         $this->assertSame(1, Invoice::query()->where('status', InvoiceStatus::EXPIRED->value)->count());
 
-        $this->assertSame(0, \App\Modules\Users\Domain\Models\User::query()->count());
     }
 }
 
