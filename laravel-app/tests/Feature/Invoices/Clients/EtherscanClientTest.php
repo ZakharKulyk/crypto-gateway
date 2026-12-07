@@ -4,13 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Invoices\Clients;
 
+use App\Modules\Invoices\Application\Services\PaymentUriGeneratorService;
 use App\Modules\Invoices\Infrastructure\Clients\EtherscanClient;
+use App\Modules\Wallets\Domain\DepositNetwork;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Tests\TestCase;
 
 class EtherscanClientTest extends TestCase
 {
+    public function test_configured_ethereum_chain_is_shared_by_wallets_scanner_and_payment_uri(): void
+    {
+        config(['gateway.networks.ethereum.chain' => 'MAINNET']);
+        Http::fake(['*' => Http::response(['result' => '0x1'])]);
+
+        (new EtherscanClient())->getCurrentBlockNumber();
+        $uri = app(PaymentUriGeneratorService::class)->generate('ETH', '0xWallet', '0.5');
+
+        $this->assertSame('ethereum:0xWallet@1?value=500000000000000000', $uri);
+        $this->assertSame('mainnet', DepositNetwork::forCurrency('ETH'));
+        Http::assertSent(fn (Request $request): bool => (int) $request['chainid'] === 1);
+    }
+
     public function test_scanner_correctly_parses_hex_block_number_into_integer(): void
     {
 

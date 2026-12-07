@@ -17,7 +17,7 @@ class MempoolBitcoinClient implements BitcoinScannerInterface
 
     public function __construct()
     {
-        $network = config('services.blockstream.network', 'testnet4');
+        $network = config('gateway.networks.bitcoin.chain');
 
         $this->baseUrl = match (strtolower($network)) {
             'mainnet' => 'https://mempool.space/api',

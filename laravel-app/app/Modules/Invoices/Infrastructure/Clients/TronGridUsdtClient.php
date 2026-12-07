@@ -19,8 +19,8 @@ class TronGridUsdtClient implements TronScannerInterface
 
     public function __construct()
     {
-        $network = config('services.tron.network', 'nile');
-        $this->apiKey = config('services.tron.api_key');
+        $network = config('gateway.networks.tron.chain');
+        $this->apiKey = config('gateway.networks.tron.explorer_api_key');
 
         $this->baseUrl = match (strtolower($network)) {
             'mainnet' => 'https://api.trongrid.io',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Invoices\Infrastructure\Clients;
 
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
+use App\Modules\Wallets\Domain\DepositNetwork;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -17,17 +18,9 @@ class EtherscanClient implements EthereumScannerInterface
 
     public function __construct()
     {
-        $this->baseUrl = config('services.etherscan.api_url', 'https://api.etherscan.io/v2/api');
-        $this->apiKey = config('services.etherscan.api_key', '');
-
-        $networkName = config('services.etherscan.chain', 'sepolia');
-
-        $this->chainId = match (strtolower($networkName)) {
-            'mainnet' => 1,
-            'sepolia' => 11155111,
-            'holesky' => 17000,
-            default   => (int)$networkName,
-        };
+        $this->baseUrl = (string) config('gateway.networks.ethereum.explorer_url');
+        $this->apiKey = (string) config('gateway.networks.ethereum.explorer_api_key');
+        $this->chainId = DepositNetwork::ethereumChainId();
     }
 
     public function getIncomingTransactions(string $address): array

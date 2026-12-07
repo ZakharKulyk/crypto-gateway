@@ -17,17 +17,16 @@ use Throwable;
 
 class GoRatesClient implements RatesProvider
 {
-    private const CACHE_KEY = 'go_rates:latest'; // cache key
-    private const CACHE_TTL = 90; // seconds
-    private const TIMEOUT = 3; // seconds
-    private const RETRY_TIMES = 2;// times
-    private const RETRY_SLEEP = 200; // milliseconds
+    private const CACHE_KEY = 'go_rates:latest';
+    private const CACHE_TTL_SECONDS = 90;
+    private const RETRY_TIMES = 2;
+    private const RETRY_SLEEP_MS = 200;
 
     private const SUPPORTED_CURRENCIES = ['BTC', 'ETH', 'USDT'];
 
     private string $baseUrl;
 
-    public function __construct(string $baseUrl)
+    public function __construct(string $baseUrl, private int $timeoutSeconds = 3)
     {
         $this->baseUrl = rtrim($baseUrl, '/');
     }
@@ -73,8 +72,8 @@ class GoRatesClient implements RatesProvider
     private function fetchFromService(): ?Response
     {
         try {
-            $response = Http::timeout(self::TIMEOUT)
-                ->retry(self::RETRY_TIMES, self::RETRY_SLEEP, throw: false)
+            $response = Http::timeout($this->timeoutSeconds)
+                ->retry(self::RETRY_TIMES, self::RETRY_SLEEP_MS, throw: false)
                 ->get("{$this->baseUrl}/rates");
 
             if ($response->successful()) {
@@ -165,7 +164,7 @@ class GoRatesClient implements RatesProvider
         try {
             $data = $rates->toArray();
             Log::info('Storing cache', ['key' => self::CACHE_KEY, 'data' => $data]);
-            Cache::put(self::CACHE_KEY, $data, self::CACHE_TTL);
+            Cache::put(self::CACHE_KEY, $data, self::CACHE_TTL_SECONDS);
             Log::info('Cache stored successfully');
         } catch (Throwable $e) {
             Log::warning('Failed to cache rates', ['error' => $e->getMessage()]);

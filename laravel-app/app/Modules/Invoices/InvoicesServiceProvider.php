@@ -7,7 +7,6 @@ namespace App\Modules\Invoices;
 use App\Modules\Invoices\Application\Services\Blockchain\BitcoinBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\BitcoinScannerInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyFactory;
-use App\Modules\Invoices\Application\Services\Blockchain\BlockchainStrategyInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
 use App\Modules\Invoices\Application\Services\Blockchain\TronScannerInterface;
@@ -70,7 +69,7 @@ class InvoicesServiceProvider extends ServiceProvider
         $this->app->singleton(UsdtTrc20BlockchainStrategy::class, function ($app) {
             return new UsdtTrc20BlockchainStrategy(
                 tronScanner: $app->make(TronScannerInterface::class),
-                usdtContractAddress: config('services.tron.usdt_contract'),
+                usdtContractAddress: config('gateway.networks.tron.usdt_contract'),
             );
         });
 
