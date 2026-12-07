@@ -1,31 +1,43 @@
+x-laravel: &laravel
+  build:
+    context: ./laravel-app
+    dockerfile: Dockerfile
+  volumes:
+    - ./laravel-app:/var/www/html
+  working_dir: /var/www/html
+  environment:
+    COMPOSER_ALLOW_SUPERUSER: "1"
+    DB_CONNECTION: mysql
+    DB_URL: ""
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_DATABASE: crypto_db
+    DB_USERNAME: crypto_user
+    DB_PASSWORD: crypto_password
+    REDIS_HOST: redis
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   php:
-    build:
-      context: ./laravel-app
-      dockerfile: Dockerfile
+    <<: *laravel
     container_name: crypto_app
     ports:
       - "8000:80"
-    volumes:
-      - ./laravel-app:/var/www/html
-    depends_on:
-      - mysql
-      - redis
-    working_dir: /var/www/html
 
   queue-worker:
-    build:
-      context: ./laravel-app
-      dockerfile: Dockerfile
+    <<: *laravel
     container_name: crypto_queue_worker
     restart: always
     command: php artisan queue:work --queue=default,rates --tries=3
-    volumes:
-      - ./laravel-app:/var/www/html
-    depends_on:
-      - mysql
-      - redis
-    working_dir: /var/www/html
+
+  scheduler:
+    <<: *laravel
+    restart: always
+    command: php artisan schedule:work
 
   go-rates:
     build:
@@ -34,15 +46,13 @@ services:
     container_name: crypto_go_rates
     ports:
       - "8080:8080"
-
-
     environment:
-    - APP_ENV=local
-    - PORT=8080
-    - REDIS_HOST=redis
-    - REDIS_PORT=6379
+      APP_ENV: local
+      PORT: "8080"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
     depends_on:
-    - redis
+      - redis
 
   mysql:
     image: mysql:8.0
@@ -57,6 +67,11 @@ services:
       - "3307:3306"
     volumes:
       - mysql_crypto_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   redis:
     image: redis:7-alpine
@@ -66,6 +81,11 @@ services:
       - "6379:6379"
     volumes:
       - redis_crypto_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
 volumes:
   mysql_crypto_data:
