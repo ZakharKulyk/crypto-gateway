@@ -24,22 +24,28 @@ class DatabaseSeeder extends Seeder
 
 
         $btcWallet = Wallet::factory()->bitcoin()->create([
-            'merchant_id' => null,
-            'address' => 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+            'merchant_id' => $merchant->id,
+            'reserved_at' => now(),
+            'network' => 'testnet4',
+            'address' => 'tb1qsqjm7mn4pg2lmkyrrlx8h3wkpk5hcv4jpmxnep',
         ]);
 
         $ethWallet = Wallet::factory()->ethereum()->create([
-            'merchant_id' => null,
+            'merchant_id' => $merchant->id,
+            'reserved_at' => now(),
+            'network' => 'sepolia',
             'address' => '0x60c858d4F2A2C8720434cBe429C8ff43B6E56F4F',
         ]);
 
         $usdtWallet = Wallet::factory()->usdt()->create([
-            'merchant_id' => null,
-            'address' => '0x742d35Cc6634C0532925a3b844Bc9e7595f42f0E',
+            'merchant_id' => $merchant->id,
+            'reserved_at' => now(),
+            'network' => 'nile',
+            'address' => 'TWY8SWt8WGF841SbrvcwNpq7mPdAH4dZwF',
         ]);
 
 
-        $pendingInvoice = Invoice::factory()
+        Invoice::factory()
             ->pending()
             ->forMerchant($merchant)
             ->create([
@@ -86,6 +92,10 @@ class DatabaseSeeder extends Seeder
             ]);
 
 
+        $ethWallet = Wallet::factory()->ethereum()->create(['merchant_id' => $merchant->id, 'network' => 'sepolia', 'reserved_at' => now()]);
+        $btcWallet = Wallet::factory()->bitcoin()->create(['merchant_id' => $merchant->id, 'network' => 'testnet4', 'reserved_at' => now()]);
+        $usdtWallet = Wallet::factory()->usdt()->create(['merchant_id' => $merchant->id, 'network' => 'nile', 'reserved_at' => now()]);
+
         $settledInvoice = Invoice::factory()
             ->settled()
             ->forMerchant($merchant)
@@ -105,7 +115,7 @@ class DatabaseSeeder extends Seeder
             ]);
 
 
-        $expiredInvoice = Invoice::factory()
+        Invoice::factory()
             ->expired()
             ->forMerchant($merchant)
             ->create([
@@ -115,7 +125,7 @@ class DatabaseSeeder extends Seeder
             ]);
 
 
-        $failedInvoice = Invoice::factory()
+        Invoice::factory()
             ->failed()
             ->forMerchant($merchant)
             ->create([
@@ -125,5 +135,3 @@ class DatabaseSeeder extends Seeder
             ]);
     }
 }
-
-

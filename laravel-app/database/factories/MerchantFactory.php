@@ -14,7 +14,7 @@ class MerchantFactory extends Factory
     public function definition(): array
     {
         return [
-            'id' => Str::uuid(),
+            'id' => (string) Str::uuid(),
             'name' => $this->faker->company(),
             'email' => $this->faker->unique()->companyEmail(),
             'password' => bcrypt('password'),

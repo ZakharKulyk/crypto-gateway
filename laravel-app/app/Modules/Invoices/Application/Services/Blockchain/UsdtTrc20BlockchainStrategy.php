@@ -56,7 +56,20 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
             $matchedPayments = [];
 
             foreach ($transfers as $transfer) {
-                $txHash = $transfer['transaction_id'] ?? 'unknown';
+                $txHash = $transfer['transaction_id'] ?? null;
+                $timestamp = $transfer['block_timestamp'] ?? null;
+                if (!is_string($txHash) || !$this->isValidTransactionHash($txHash)) {
+                    continue;
+                }
+                if (is_numeric($timestamp) && $invoice->created_at && (int) $timestamp < $invoice->created_at->timestamp * 1000) {
+                    continue;
+                }
+                $eventIndex = $transfer['event_index'] ?? null;
+                if ((!is_int($eventIndex) && !is_string($eventIndex)) || !ctype_digit((string) $eventIndex)) {
+                    continue;
+                }
+
+                $eventIndex = ltrim((string) $eventIndex, '0') ?: '0';
 
                 if (!$this->isIncomingToAddress($transfer, $normalizedAddress)) {
                     continue;
@@ -104,6 +117,7 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
 
                     $matchedPayments[] = [
                         'tx_hash' => $txHash,
+                        'event_index' => $eventIndex,
                         'from_address' => $transfer['from'] ?? 'tron_network_unknown_sender',
                         'to_address' => $invoice->wallet_address,
                         'amount_received' => $this->unitsToUsdt($receivedUnits),
@@ -136,6 +150,7 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
 
                 $matchedPayments[] = [
                     'tx_hash' => $txHash,
+                    'event_index' => $eventIndex,
                     'from_address' => $transfer['from'] ?? 'tron_network_unknown_sender',
                     'to_address' => $invoice->wallet_address,
                     'amount_received' => $this->unitsToUsdt($receivedUnits),
@@ -152,6 +167,11 @@ class UsdtTrc20BlockchainStrategy implements BlockchainStrategyInterface
             ]);
             return [];
         }
+    }
+
+    private function isValidTransactionHash(string $txHash): bool
+    {
+        return preg_match('/^[0-9a-f]{64}$/iD', $txHash) === 1;
     }
 
     private function isIncomingToAddress(array $transfer, string $normalizedAddress): bool

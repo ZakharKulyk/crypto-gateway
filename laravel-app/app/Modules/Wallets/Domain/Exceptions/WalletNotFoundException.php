@@ -10,6 +10,6 @@ class WalletNotFoundException extends Exception
 {
     public static function forCurrency(string $currency): self
     {
-        return new self("Wallet for currency [{$currency}] is not configured or found.");
+        return new self("No unused {$currency} receiving address is available in this merchant's pool.");
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Modules\Wallets\Domain\Models\Wallet;
+use App\Modules\Wallets\Domain\DepositNetwork;
 use Illuminate\Database\Seeder;
 
 class WalletDatabaseSeeder extends Seeder
@@ -14,11 +15,8 @@ class WalletDatabaseSeeder extends Seeder
         $configuredWallets = config('gateway.wallets', []);
 
         foreach ($configuredWallets as $currency => $data) {
-            Wallet::updateOrCreate(
-                ['currency' => $currency],
-                [
-                    'address' => $data['address'],
-                ]
+            Wallet::firstOrCreate(
+                ['currency' => $currency, 'address' => $data['address'], 'network' => DepositNetwork::forCurrency($currency)]
             );
         }
     }

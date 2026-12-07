@@ -45,7 +45,14 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
             $matchedPayments = [];
 
             foreach ($transactions as $tx) {
-                $txHash = $tx['hash'] ?? 'unknown';
+                $txHash = $tx['hash'] ?? null;
+                $timestamp = $tx['timeStamp'] ?? null;
+                if (!is_string($txHash) || !$this->isValidTransactionHash($txHash)) {
+                    continue;
+                }
+                if (is_numeric($timestamp) && $invoice->created_at && (int) $timestamp < $invoice->created_at->timestamp) {
+                    continue;
+                }
 
                 if (!$this->isIncomingToAddress($tx, $normalizedAddress)) {
                     continue;
@@ -123,6 +130,11 @@ class EthereumBlockchainStrategy implements BlockchainStrategyInterface
             ]);
             return [];
         }
+    }
+
+    private function isValidTransactionHash(string $txHash): bool
+    {
+        return preg_match('/^0x[0-9a-f]{64}$/iD', $txHash) === 1;
     }
 
     private function parseWeiValue(mixed $raw): ?string

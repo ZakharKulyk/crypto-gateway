@@ -18,22 +18,19 @@ return new class extends Migration {
                 ->on('merchants')
                 ->cascadeOnDelete();
 
-            // Суммы
-            $table->decimal('amount_usd', 12, 2);       // Исходная сумма в USD
-            $table->decimal('amount_crypto', 18, 8);     // Конвертированная сумма
+            $table->decimal('amount_usd', 12, 2);
+            $table->decimal('amount_crypto', 18, 8);
             $table->enum('currency', ['BTC', 'ETH', 'USDT']);
-            $table->decimal('rate_at_creation', 18, 8);  // Курс зафиксированный при создании
-            $table->string('rate_source')->default('go-service'); // источник курса
+            $table->decimal('rate_at_creation', 18, 8);
+            $table->string('rate_source')->default('go-service');
 
-            // Кошелёк для оплаты
             $table->string('wallet_address');
-            $table->uuid('wallet_id')->nullable();
+            $table->uuid('wallet_id')->nullable()->unique();
             $table->foreign('wallet_id')
                 ->references('id')
                 ->on('wallets')
                 ->nullOnDelete();
 
-            // Статус жизненного цикла
             // pending   → waiting for payment
             // confirming → transaction is found but not enough confirmations yet
             // confirmed  → enough confirmations, waiting for settlement
@@ -49,7 +46,6 @@ return new class extends Migration {
                 'failed',
             ])->default('pending');
 
-            // Метаданные от мерчанта
             $table->string('order_id')->nullable();    // id of order in merchants system
             $table->text('description')->nullable();
             $table->string('redirect_url')->nullable(); // where to redirect after payment

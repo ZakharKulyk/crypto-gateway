@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 
 class InvoiceServiceImplementation implements InvoiceService
 {
+    private const INVOICE_TTL_MINUTES = 30;
+
     public function __construct(
         private RatesProvider              $ratesProvider,
         private PaymentUriGeneratorService $paymentUriGeneratorService,
@@ -26,14 +28,11 @@ class InvoiceServiceImplementation implements InvoiceService
 
     public function createInvoice(array $data, string $merchantId): Invoice
     {
-        $invoice = DB::transaction(function () use ($data, $merchantId) {
+        $currencyRate = $this->ratesProvider->getRate($data['currency']);
+        $cryptoAmount = $currencyRate->convertFromUsd($data['amount_usd']);
 
-            $currencyRate = $this->ratesProvider->getRate($data['currency']);
-            $cryptoAmount = $currencyRate->convertFromUsd($data['amount_usd']);
-
-            $walletAddress = $this->walletService->getAddressByCurrency($data['currency']);
-            $walletId = $this->walletService->getWalletIdByCurrency($data['currency']);
-
+        $invoice = DB::transaction(function () use ($data, $merchantId, $currencyRate, $cryptoAmount) {
+            $wallet = $this->walletService->reserve($merchantId, $data['currency']);
 
             $invoice = Invoice::create([
                 'merchant_id' => $merchantId,
@@ -42,13 +41,13 @@ class InvoiceServiceImplementation implements InvoiceService
                 'currency' => $data['currency'],
                 'rate_at_creation' => $currencyRate->usdRate,
                 'rate_source' => $currencyRate->source,
-                'wallet_address' => $walletAddress,
-                'wallet_id' => $walletId,
+                'wallet_address' => $wallet->address,
+                'wallet_id' => $wallet->id,
                 'status' => InvoiceStatus::PENDING,
                 'order_id' => $data['order_id'] ?? null,
                 'description' => $data['description'] ?? null,
                 'redirect_url' => $data['redirect_url'] ?? null,
-                'expires_at' => now()->addMinutes(30),
+                'expires_at' => now()->addMinutes(self::INVOICE_TTL_MINUTES),
             ]);
 
             Log::info("Invoice created", [
@@ -57,20 +56,20 @@ class InvoiceServiceImplementation implements InvoiceService
                 'amount_usd' => $data['amount_usd'],
                 'amount_crypto' => $cryptoAmount,
                 'currency' => $data['currency'],
-                'wallet_address' => $walletAddress,
+                'wallet_address' => $wallet->address,
                 'module' => 'Invoices',
                 'layer' => 'Application/Service',
             ]);
 
 
-            $paymentUri = $this->paymentUriGeneratorService->generate($invoice->currency, $walletAddress, $cryptoAmount);
+            $paymentUri = $this->paymentUriGeneratorService->generate($invoice->currency, $wallet->address, $cryptoAmount);
 
             $invoice->payment_uri = $paymentUri;
 
             $invoice->save();
 
             return $invoice;
-        });
+        }, 3);
 
         event(new InvoiceCreated(
             invoiceId: (string)$invoice->id,

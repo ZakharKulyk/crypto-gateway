@@ -28,7 +28,7 @@ class InvoiceFactory extends Factory
         $amountCrypto = $amountUsd / $rate;
 
         return [
-            'id' => Str::uuid(),
+            'id' => (string) Str::uuid(),
             'merchant_id' => Merchant::factory(),
             'amount_usd' => $amountUsd,
             'amount_crypto' => $amountCrypto,

@@ -23,6 +23,8 @@ class Payment extends Model
     protected $fillable = [
         'invoice_id',
         'tx_hash',
+        'chain',
+        'transfer_index',
         'from_address',
         'to_address',
         'amount_received',

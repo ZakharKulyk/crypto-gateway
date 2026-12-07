@@ -16,7 +16,6 @@ class PaymentFactory extends Factory
         $networks = ['bitcoin', 'ethereum', 'tron'];
         $network = $this->faker->randomElement($networks);
 
-        // Требуемое кол-во подтверждений в зависимости от сети
         $confirmationsRequired = match ($network) {
             'bitcoin' => $this->faker->randomElement([1, 3, 6]),
             'ethereum' => 12,
@@ -31,6 +30,8 @@ class PaymentFactory extends Factory
             'to_address' => '0x' . bin2hex(random_bytes(20)),
             'amount_received' => $this->faker->randomFloat(8, 0.00000001, 5),
             'network' => $network,
+            'chain' => 'mainnet',
+            'transfer_index' => '0',
             'confirmations' => 0,
             'confirmations_required' => $confirmationsRequired,
             'block_number' => $this->faker->randomNumber(7),
@@ -64,5 +65,3 @@ class PaymentFactory extends Factory
         ]);
     }
 }
-
-

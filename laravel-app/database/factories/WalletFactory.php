@@ -16,7 +16,7 @@ class WalletFactory extends Factory
         $currency = $this->faker->randomElement($currencies);
 
         return [
-            'id' => Str::uuid(),
+            'id' => (string) Str::uuid(),
             'currency' => $currency,
             'address' => $this->generateAddress($currency),
             'network' => 'mainnet',

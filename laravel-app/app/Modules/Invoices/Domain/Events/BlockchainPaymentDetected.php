@@ -21,6 +21,7 @@ class BlockchainPaymentDetected
         public int    $confirmations,
         public string $currency,
         public int    $requiredConfirmations,
+        public ?string $eventIndex = null,
     ) {
     }
 }

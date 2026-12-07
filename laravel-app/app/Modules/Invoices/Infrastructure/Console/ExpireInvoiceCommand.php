@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 class ExpireInvoiceCommand extends Command
 {
     protected $signature = 'invoices:expire';
-    protected $description = 'Expire invoices that have exceeded 30 min TLL';
+    protected $description = 'Expire overdue invoices';
 
     public function __construct(private InvoiceService $invoiceService)
     {
@@ -23,7 +23,7 @@ class ExpireInvoiceCommand extends Command
         $affectedRows = $this->invoiceService->expireExpiredInvoices();
 
         if ($affectedRows > 0) {
-            Log::info("Expired {$affectedRows} invoices that exceeded 30 min TTL.");
+            Log::info("Expired {$affectedRows} overdue invoices.");
             $this->info("Successfully expired {$affectedRows} invoices.");
         }
 

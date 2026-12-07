@@ -1,13 +1,12 @@
 <?php
 
-
 declare(strict_types=1);
 
 namespace App\Modules\Wallets\Application\Services;
 
+use App\Modules\Wallets\Domain\Models\Wallet;
+
 interface WalletService
 {
-    public function getAddressByCurrency(string $currency): string;
-
-    public function getWalletIdByCurrency(string $currency): string;
+    public function reserve(string $merchantId, string $currency): Wallet;
 }

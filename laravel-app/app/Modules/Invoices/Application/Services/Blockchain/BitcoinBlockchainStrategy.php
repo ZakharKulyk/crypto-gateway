@@ -48,7 +48,14 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
             $matchedPayments = [];
 
             foreach ($transactions as $tx) {
-                $txHash = $tx['txid'] ?? 'unknown';
+                $txHash = $tx['txid'] ?? null;
+                $timestamp = $tx['status']['block_time'] ?? null;
+                if (!is_string($txHash) || !$this->isValidTransactionHash($txHash)) {
+                    continue;
+                }
+                if (is_numeric($timestamp) && $invoice->created_at && (int) $timestamp < $invoice->created_at->timestamp) {
+                    continue;
+                }
 
                 $receivedSatoshis = $this->sumOutputsToAddress($tx, $normalizedAddress);
 
@@ -99,6 +106,11 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
         }
     }
 
+    private function isValidTransactionHash(string $txHash): bool
+    {
+        return preg_match('/^[0-9a-f]{64}$/iD', $txHash) === 1;
+    }
+
     private function sumOutputsToAddress(array $tx, string $normalizedAddress): ?int
     {
         $total = null;
@@ -132,7 +144,9 @@ class BitcoinBlockchainStrategy implements BlockchainStrategyInterface
 
     private function normalizeAddress(string $address): string
     {
-        return strtolower(trim($address));
+        $address = trim($address);
+
+        return preg_match('/^(bc1|tb1)/i', $address) ? strtolower($address) : $address;
     }
 
     private function btcToSatoshis(float $btc): int
