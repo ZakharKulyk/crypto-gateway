@@ -36,7 +36,7 @@ class BitcoinBlockchainStrategyTest extends TestCase
             ->once()
             ->andReturn([
                 [
-                    'txid' => 'btc_valid_tx_hash',
+                    'txid' => str_repeat('a', 64),
                     'vout' => [
                         [
                             'scriptpubkey_address' => 'tb1q_some_change_address',
@@ -54,7 +54,7 @@ class BitcoinBlockchainStrategyTest extends TestCase
                 ],
 
                 [
-                    'txid' => 'btc_invalid_tx_hash',
+                    'txid' => str_repeat('b', 64),
                     'vout' => [
                         [
                             'scriptpubkey_address' => 'tb1q_MY_STATIC_BTC_ADDRESS',
@@ -73,7 +73,7 @@ class BitcoinBlockchainStrategyTest extends TestCase
         $results = $strategy->fetchIncomingPayments($invoice);
 
         $this->assertCount(1, $results);
-        $this->assertEquals('btc_valid_tx_hash', $results[0]['tx_hash']);
+        $this->assertEquals(str_repeat('a', 64), $results[0]['tx_hash']);
         $this->assertEquals(0.002001, $results[0]['amount_received']);
         $this->assertEquals(10, $results[0]['confirmations']);
     }

@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
-class InvoiceServiceDispatchesEvent extends TestCase
+class InvoiceServiceDispatchesEventTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -24,7 +24,7 @@ class InvoiceServiceDispatchesEvent extends TestCase
         Event::fake([InvoiceCreated::class]);
 
         $merchant = Merchant::factory()->active()->create();
-        $wallet = Wallet::factory()->create(['currency' => 'USDT']);
+        $wallet = Wallet::factory()->create(['merchant_id' => $merchant->id, 'network' => 'nile', 'currency' => 'USDT', 'address' => 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf']);
 
 
         $mockedRateResult = new CurrencyRate('USDT', 1.0, 'binance', now()->toISOString());

@@ -15,20 +15,30 @@ class RecordBlockchainPaymentTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Очищает БД перед каждым тестом
+    public function test_distinct_btc_destinations_in_one_transaction_keep_both_payments(): void
+    {
+        $listener = new RecordBlockchainPayment();
+        $invoices = Invoice::factory()->count(2)->create(['currency' => 'BTC']);
+        $hash = str_repeat('b', 64);
+        foreach ($invoices as $invoice) {
+            $event = new BlockchainPaymentDetected(
+                $invoice->id, $hash, 'sender', $invoice->wallet_address, 0.1, 3, 'BTC', 3
+            );
+            $listener->handle($event);
+            $listener->handle($event);
+            $this->assertDatabaseHas('payments', ['invoice_id' => $invoice->id, 'tx_hash' => $hash]);
+        }
+        $this->assertDatabaseCount('payments', 2);
+    }
 
     public function test_it_correctly_sets_confirmed_at_on_sufficient_confirmations(): void
     {
-        // --- ДАННЫЕ ДЛЯ ТЕСТА ---
         $invoiceId = (string)Invoice::factory()->create()->id;
         $txHash = '0x231a8b3f61c269b8cfd4c6ecdb9df26ffc7e47fd4080facfc16f6fd132acda39';
         $requiredConfirmations = 12;
 
         $listener = new RecordBlockchainPayment();
 
-        // ==========================================
-        // КРУГ 1: 6 подтверждений (меньше 12)
-        // ==========================================
         $eventRound1 = new BlockchainPaymentDetected(
             invoiceId: $invoiceId,
             txHash: $txHash,
@@ -42,16 +52,11 @@ class RecordBlockchainPaymentTest extends TestCase
 
         $listener->handle($eventRound1);
 
-        // Проверяем, что в БД создалась запись, но confirmed_at равен null
         $paymentAfterRound1 = Payment::where('tx_hash', $txHash)->first();
-        $this->assertNotNull($paymentAfterRound1, 'Платеж не создался на 1 круге');
+        $this->assertNotNull($paymentAfterRound1);
         $this->assertEquals(6, $paymentAfterRound1->confirmations);
-        $this->assertNull($paymentAfterRound1->confirmed_at, 'confirmed_at должен быть null при 6 подтверждениях');
+        $this->assertNull($paymentAfterRound1->confirmed_at);
 
-
-        // ==========================================
-        // КРУГ 2: 10 подтверждений (меньше 12)
-        // ==========================================
         $eventRound2 = new BlockchainPaymentDetected(
             invoiceId: $invoiceId,
             txHash: $txHash,
@@ -65,15 +70,10 @@ class RecordBlockchainPaymentTest extends TestCase
 
         $listener->handle($eventRound2);
 
-        // Проверяем обновление подтверждений
         $paymentAfterRound2 = Payment::where('tx_hash', $txHash)->first();
         $this->assertEquals(10, $paymentAfterRound2->confirmations);
-        $this->assertNull($paymentAfterRound2->confirmed_at, 'confirmed_at всё еще должен быть null при 10 подтверждениях');
+        $this->assertNull($paymentAfterRound2->confirmed_at);
 
-
-        // ==========================================
-        // КРУГ 3: 16 подтверждений (больше или равно 12)
-        // ==========================================
         $eventRound3 = new BlockchainPaymentDetected(
             invoiceId: $invoiceId,
             txHash: $txHash,
@@ -87,15 +87,10 @@ class RecordBlockchainPaymentTest extends TestCase
 
         $listener->handle($eventRound3);
 
-        // Финальная проверка: подтягиваем свежие данные из базы
         $paymentAfterRound3 = Payment::where('tx_hash', $txHash)->first();
 
         $this->assertEquals(16, $paymentAfterRound3->confirmations);
 
-        // КРИТИЧЕСКАЯ ПРОВЕРКА: дата должна зафиксироваться!
-        $this->assertNotNull(
-            $paymentAfterRound3->confirmed_at,
-            'БАГ: confirmed_at остался NULL в базе данных, даже при 16 подтверждениях!'
-        );
+        $this->assertNotNull($paymentAfterRound3->confirmed_at);
     }
 }

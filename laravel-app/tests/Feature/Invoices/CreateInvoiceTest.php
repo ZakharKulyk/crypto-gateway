@@ -35,7 +35,9 @@ class CreateInvoiceTest extends TestCase
         $merchant = Merchant::factory()->active()->create();
 
         $wallet = Wallet::factory()->create([
+            'merchant_id' => $merchant->id,
             'currency' => 'USDT',
+            'network' => 'nile',
             'address' => 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'
         ]);
 
@@ -95,7 +97,7 @@ class CreateInvoiceTest extends TestCase
     public function test_invoice_is_not_persisted_if_uri_generation_fails(): void
     {
         $merchant = Merchant::factory()->active()->create();
-        $wallet = Wallet::factory()->create(['currency' => 'USDT']);
+        $wallet = Wallet::factory()->create(['merchant_id' => $merchant->id, 'currency' => 'USDT', 'network' => 'nile']);
 
         $mockedRateResult = new CurrencyRate('USDT', 1.0, 'binance', now()->toISOString());
         $this->mock(RatesProvider::class, fn($mock) => $mock->shouldReceive('getRate')->andReturn($mockedRateResult));
@@ -134,7 +136,7 @@ class CreateInvoiceTest extends TestCase
     public function test_invoice_creation_with_very_small_usd_amount_preserves_precision(): void
     {
         $merchant = Merchant::factory()->active()->create();
-        $wallet = Wallet::factory()->create(['currency' => 'BTC', 'address' => 'bc1qtest']);
+        $wallet = Wallet::factory()->create(['merchant_id' => $merchant->id, 'currency' => 'BTC', 'network' => 'testnet4', 'address' => 'bc1qtest']);
 
 
         $mockedRateResult = new CurrencyRate('BTC', 65000.00, 'binance', now()->toISOString());
@@ -182,6 +184,7 @@ class CreateInvoiceTest extends TestCase
         $merchantId = (string)$merchant->id;
 
         $wallet = Wallet::factory()->create([
+            'merchant_id' => $merchant->id,
             'currency' => 'ETH',
             'address' => '0xTargetWalletAddress'
         ]);
@@ -204,8 +207,7 @@ class CreateInvoiceTest extends TestCase
             ->andReturn(new CurrencyRate('ETH', 3500.00, 'binance', now()->toISOString()));
 
         $walletServiceMock = $this->mock(WalletService::class);
-        $walletServiceMock->shouldReceive('getAddressByCurrency')->with('ETH')->andReturn('0xTargetWalletAddress');
-        $walletServiceMock->shouldReceive('getWalletIdByCurrency')->with('ETH')->andReturn($wallet->id);
+        $walletServiceMock->shouldReceive('reserve')->with($merchantId, 'ETH')->andReturn($wallet);
 
         $uriMock = $this->mock(PaymentUriGeneratorService::class);
         $uriMock->shouldReceive('generate')->andReturn('ethereum:0xTargetWalletAddress?amount=0.0285');

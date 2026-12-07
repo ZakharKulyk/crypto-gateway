@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 
-namespace Invoices\Blockchain;
+namespace Tests\Unit\Invoices\Blockchain;
 
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumBlockchainStrategy;
 use App\Modules\Invoices\Application\Services\Blockchain\EthereumScannerInterface;
@@ -11,7 +11,7 @@ use App\Modules\Invoices\Domain\Models\Invoice;
 use Mockery;
 use Tests\TestCase;
 
-class EtheriumBlockchainStrategyTest extends TestCase
+class EthereumBlockchainStrategyTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -36,14 +36,14 @@ class EtheriumBlockchainStrategyTest extends TestCase
             ->once()
             ->andReturn([
                 [
-                    'hash' => '0xValidTx',
+                    'hash' => '0x'.str_repeat('a', 64),
                     'from' => '0xUserAddress',
                     'to' => '0xGatewayAddress',
                     'value' => '1000500000000000000', // 1.0005 ETH (in range of +0.05% from expected sum)
                     'blockNumber' => '90',
                 ],
                 [
-                    'hash' => '0xInvalidTx',
+                    'hash' => '0x'.str_repeat('b', 64),
                     'from' => '0xUserAddress',
                     'to' => '0xGatewayAddress',
                     'value' => '500000000000000000',
@@ -58,7 +58,7 @@ class EtheriumBlockchainStrategyTest extends TestCase
 
 
         $this->assertCount(1, $results);
-        $this->assertEquals('0xValidTx', $results[0]['tx_hash']);
+        $this->assertEquals('0x'.str_repeat('a', 64), $results[0]['tx_hash']);
         $this->assertEquals(1.0005, $results[0]['amount_received']);
         $this->assertEquals(11, $results[0]['confirmations']);
     }
@@ -88,7 +88,7 @@ class EtheriumBlockchainStrategyTest extends TestCase
             ->once()
             ->andReturn([
                 [
-                    'hash' => '0xOutgoingTx',
+                    'hash' => '0x'.str_repeat('d', 64),
                     'from' => '0xGatewayAddress', // gateway wallet is the SENDER
                     'to' => '0xSomeExternalAddress', // not our invoice's address
                     'value' => '1000000000000000000', // exact match for 1 ETH
@@ -124,7 +124,7 @@ class EtheriumBlockchainStrategyTest extends TestCase
             ->once()
             ->andReturn([
                 [
-                    'hash' => '0xValidTxDifferentCase',
+                    'hash' => '0x'.str_repeat('c', 64),
                     'from' => '0xUserAddress',
                     'to' => '0xGATEWAYADDRESS', // same address, different case
                     'value' => '1000000000000000000',
@@ -137,7 +137,7 @@ class EtheriumBlockchainStrategyTest extends TestCase
         $results = $strategy->fetchIncomingPayments($invoice);
 
         $this->assertCount(1, $results);
-        $this->assertEquals('0xValidTxDifferentCase', $results[0]['tx_hash']);
+        $this->assertEquals('0x'.str_repeat('c', 64), $results[0]['tx_hash']);
     }
 
 }

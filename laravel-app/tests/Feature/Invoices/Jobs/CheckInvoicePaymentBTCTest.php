@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Event;
 use Mockery;
 use Tests\TestCase;
 
-class CheckInvoicePaymentBCTTest extends TestCase
+class CheckInvoicePaymentBTCTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -25,9 +25,9 @@ class CheckInvoicePaymentBCTTest extends TestCase
     {
         parent::setUp();
 
-        Config::set('services.confirmations.BTC_small', 1);
-        Config::set('services.confirmations.BTC_large', 3);
-        Config::set('services.confirmations.BTC_threshold_usd', 100.0);
+        Config::set('gateway.networks.bitcoin.confirmations.small', 1);
+        Config::set('gateway.networks.bitcoin.confirmations.large', 3);
+        Config::set('gateway.networks.bitcoin.confirmations.threshold_usd', 100.0);
     }
 
     protected function tearDown(): void

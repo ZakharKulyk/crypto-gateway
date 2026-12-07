@@ -22,7 +22,7 @@ class DatabaseSeederTest extends TestCase
         Artisan::call('db:seed');
 
         $this->assertSame(1, Merchant::query()->count());
-        $this->assertSame(3, Wallet::query()->count());
+        $this->assertSame(6, Wallet::query()->count());
         $this->assertSame(6, Invoice::query()->count());
         $this->assertSame(3, Payment::query()->count());
 
@@ -39,6 +39,3 @@ class DatabaseSeederTest extends TestCase
 
     }
 }
-
-
-
