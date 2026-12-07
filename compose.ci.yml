@@ -1,0 +1,27 @@
+x-ci-laravel: &ci-laravel
+  environment:
+    LOG_CHANNEL: stderr
+    XDEBUG_MODE: "off"
+
+services:
+  php:
+    <<: *ci-laravel
+    container_name: !reset null
+    ports: !reset []
+  queue-worker:
+    <<: *ci-laravel
+    container_name: !reset null
+  scheduler:
+    <<: *ci-laravel
+  go-rates:
+    container_name: !reset null
+    ports: !reset []
+    environment:
+      # Use seeded rates in CI. The Go updater's external calls fail locally.
+      HTTPS_PROXY: http://127.0.0.1:1
+  mysql:
+    container_name: !reset null
+    ports: !reset []
+  redis:
+    container_name: !reset null
+    ports: !reset []
