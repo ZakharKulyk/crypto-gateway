@@ -1,7 +1,7 @@
 {
     "name": "laravel/laravel",
     "type": "project",
-    "description": "Final project for WhiteBit talent program",
+    "description": "Self-hosted cryptocurrency payment gateway for BTC, ETH and USDT.",
     "keywords": [
         "laravel",
         "framework"

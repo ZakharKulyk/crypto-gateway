@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
     {
 
         $merchant = Merchant::factory()->active()->create([
-            'name' => 'WhiteBit Test Merchant',
+            'name' => 'Test Merchant',
             'email' => 'merchant@example.com',
             'company_name' => 'Test Company LLC',
         ]);
